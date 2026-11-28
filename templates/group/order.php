@@ -92,8 +92,10 @@ foreach ($categories as $category) {
         Bestellung – <?= $escape($group['name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
-    <link rel="stylesheet" href="/assets/order.css">
+    <link rel="stylesheet" href="/assets/order.css?v=2">
+    <script src="/assets/product-images.js" defer></script>
 </head>
 
 <body>
@@ -101,7 +103,7 @@ foreach ($categories as $category) {
 <header class="topbar">
     <div class="topbar__inner">
         <a class="brand" href="/group/">
-            <span class="brand__mark">EB</span>
+            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
                 <span class="brand__title">
@@ -265,12 +267,12 @@ foreach ($categories as $category) {
                 <div>
                     <h2>Produkte filtern</h2>
                     <span class="small-muted">
-                        Suche nach Name, Artikelnummer, Einheit oder Bemerkung.
+                        Suche nach Name, Artikelnummer, Unterkategorie, Einheit oder Bemerkung.
                     </span>
                 </div>
             </div>
 
-            <div class="order-filter-grid">
+            <form class="order-filter-grid order-filter-grid--group" id="product-filter-form">
                 <div class="order-filter-field">
                     <label for="product-search">Suche</label>
 
@@ -296,22 +298,17 @@ foreach ($categories as $category) {
                     </select>
                 </div>
 
-                <label class="order-filter-checkbox">
-                    <input
-                        type="checkbox"
-                        id="selected-only"
+                <div class="order-filter-actions">
+                    <button type="submit">Filtern</button>
+                    <button
+                        class="button--secondary"
+                        type="button"
+                        id="reset-filters"
                     >
-                    Nur ausgewählte
-                </label>
-
-                <button
-                    class="button--secondary"
-                    type="button"
-                    id="reset-filters"
-                >
-                    Filter zurücksetzen
-                </button>
-            </div>
+                        Filter zurücksetzen
+                    </button>
+                </div>
+            </form>
 
             <p
                 class="order-filter-status"
@@ -382,12 +379,15 @@ foreach ($categories as $category) {
                         }
                     }
 
+                    $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
+                    $subcategory = (string) ($catalogDetails['subcategory'] ?? '');
                     $searchParts = [
                         $product['name'],
                         $product['article_number'],
                         $product['categories'],
                         $product['remark'],
                         $product['unit'],
+                        $subcategory,
                     ];
 
                     $searchText = implode(
@@ -413,9 +413,12 @@ foreach ($categories as $category) {
                         ) ?>"
                     >
                         <div class="product-card__main">
-                            <h3 class="product-card__title">
-                                <?= $escape($product['name']) ?>
-                            </h3>
+                            <div class="product-identity">
+                                <?php require dirname(__DIR__) . '/partials/product-image.php'; ?>
+                                <h3 class="product-card__title">
+                                    <?= $escape($product['name']) ?>
+                                </h3>
+                            </div>
 
                             <?php if (
                                 $product['article_number'] !== null
@@ -429,6 +432,7 @@ foreach ($categories as $category) {
 
                             <?php if (
                                 $categoryNames !== []
+                                || $subcategory !== ''
                                 || (
                                     $product['unit'] !== null
                                     && $product['unit'] !== ''
@@ -440,6 +444,12 @@ foreach ($categories as $category) {
                                             <?= $escape($categoryName) ?>
                                         </span>
                                     <?php endforeach; ?>
+
+                                    <?php if ($subcategory !== ''): ?>
+                                        <span class="product-tag product-tag--muted">
+                                            <?= $escape($subcategory) ?>
+                                        </span>
+                                    <?php endif; ?>
 
                                     <?php if (
                                         $product['unit'] !== null
@@ -460,6 +470,7 @@ foreach ($categories as $category) {
                                     <?= $escape($product['remark']) ?>
                                 </p>
                             <?php endif; ?>
+                            <?php require dirname(__DIR__) . '/partials/catalog-details.php'; ?>
                         </div>
 
                         <div class="product-card__price">
@@ -602,6 +613,7 @@ foreach ($categories as $category) {
                             name="action"
                             value="save"
                         >
+                            <?= \App\View\Icon::render('save') ?>
                             Entwurf speichern
                         </button>
 
@@ -610,6 +622,7 @@ foreach ($categories as $category) {
                             name="action"
                             value="review"
                         >
+                            <?= \App\View\Icon::render('check') ?>
                             Bestellung prüfen
                         </button>
                     </div>
@@ -637,8 +650,8 @@ foreach ($categories as $category) {
                 const categoryFilter =
                     document.getElementById('category-filter');
 
-                const selectedOnly =
-                    document.getElementById('selected-only');
+                const filterForm =
+                    document.getElementById('product-filter-form');
 
                 const resetFiltersButton =
                     document.getElementById('reset-filters');
@@ -805,10 +818,6 @@ foreach ($categories as $category) {
                     let visibleCount = 0;
 
                     rows.forEach((row) => {
-                        const input = row.querySelector(
-                            'input[data-price-cents]'
-                        );
-
                         const searchText = normalizeText(
                             row.dataset.search
                         );
@@ -829,16 +838,15 @@ foreach ($categories as $category) {
                                 selectedCategory
                             );
 
-                        const matchesSelection =
-                            !selectedOnly.checked
-                            || getQuantity(input) > 0;
-
-                        const visible =
-                            matchesSearch
-                            && matchesCategory
-                            && matchesSelection;
+                        const visible = matchesSearch && matchesCategory;
 
                         row.hidden = !visible;
+                        // Older cached stylesheets may still render a hidden product grid.
+                        if (visible) {
+                            row.style.removeProperty('display');
+                        } else {
+                            row.style.setProperty('display', 'none', 'important');
+                        }
 
                         if (visible) {
                             visibleCount += 1;
@@ -859,10 +867,6 @@ foreach ($categories as $category) {
 
                     updateBudget();
                     updateSelectedCount();
-
-                    if (selectedOnly.checked) {
-                        updateFilters();
-                    }
                 };
 
                 const setQuantity = (input, quantity) => {
@@ -901,15 +905,6 @@ foreach ($categories as $category) {
                         () => updateEverything(input)
                     );
 
-                    input.addEventListener(
-                        'change',
-                        () => {
-                            if (selectedOnly.checked) {
-                                updateFilters();
-                            }
-                        }
-                    );
-
                     decreaseButton.addEventListener(
                         'click',
                         () => {
@@ -934,17 +929,12 @@ foreach ($categories as $category) {
                     );
                 });
 
-                searchInput.addEventListener(
-                    'input',
-                    updateFilters
-                );
+                filterForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    updateFilters();
+                });
 
                 categoryFilter.addEventListener(
-                    'change',
-                    updateFilters
-                );
-
-                selectedOnly.addEventListener(
                     'change',
                     updateFilters
                 );
@@ -954,7 +944,6 @@ foreach ($categories as $category) {
                     () => {
                         searchInput.value = '';
                         categoryFilter.value = '';
-                        selectedOnly.checked = false;
 
                         updateFilters();
                         searchInput.focus();

@@ -207,6 +207,32 @@ https://DEINE-DOMAIN/admin/login.php
 
 Danach zuerst unter **Einstellungen** Lagername, Budgets, Bestellschluss und Lagerdaten konfigurieren. Anschliessend Gruppen und Produkte anlegen bzw. importieren.
 
+## Produktkatalog und Bilder
+
+Der XLSX-Import unterstützt die bisherige Excel- Vorlage und es wird die Hauptkategorie als Filter übernommen.
+Unterkategorie, Eigenschaften, Herkunft, Allergene, mögliche Spuren und weitere Informationen erscheinen in den Produktdetails.
+Fehlende Allergendaten sind keine Aussage darüber, ob ein Artikel für eine Allergie geeignet ist.
+Bitte die aktuelle Verpackung prüfen.
+
+Die Vorschau vor dem Import überprüfen. «Tagespreis» vor dem Import in der XLSX durch
+einen festen Preis ersetzen. Bei Ergänzen/Aktualisieren bleibt die Produkt-ID erhalten und
+überschreibt keine lokal gepflegte Bemerkung; die Kategoriezuordnung wird aus dem Import
+übernommen. Einen bestehenden Katalog mit Bestellungen nicht ohne Sicherung komplett ersetzen.
+
+Lokale Produktbilder (WebP, PNG, JPG oder JPEG, kleingeschriebene Endung) gehören nach
+`public/assets/products/`, z. B. `2.png` für Produkt-ID 2 oder
+`sku-101303800000.webp` für eine Artikelnummer. ID-Dateien haben Vorrang; SKU-Dateien sind beim
+Wechsel der Datenbank zuverlässiger.
+
+Optional kann `PRODUCT_REMOTE_IMAGES=true` in der lokalen `.env` gesetzt werden, nachdem die
+Nutzung der Katalogfotos geklärt ist. Der Browser lädt dann Bilder direkt vom Migros-Bildserver,
+wenn kein lokales Bild vorliegt. Bei fehlenden oder nicht ladbaren Bildern erscheint ein
+Platzhalter. Migros-Bilddateien sind nicht Teil des Repositorys.
+
+Das Lagerlogo liegt in `public/assets/brand/camp-logo.png`. Andere Lager können die Datei
+ersetzen oder entfernen; ohne Datei wird das neutrale Kürzel gezeigt.
+Die Schriften werden lokal geladen; die Lizenzdateien liegen in `public/assets/fonts/`.
+
 ## Datenbankmigrationen
 
 Alle Datenbankänderungen liegen in:

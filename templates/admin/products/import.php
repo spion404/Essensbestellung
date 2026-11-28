@@ -60,6 +60,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
             class="button button--secondary"
             href="/admin/products/import-template.php"
         >
+            <?= \App\View\Icon::render('download') ?>
             XLSX-Vorlage herunterladen
         </a>
 
@@ -83,7 +84,8 @@ require dirname(__DIR__) . '/partials/layout_start.php';
             <h2>Dateiformat</h2>
 
             <span class="small-muted">
-                Die erste Zeile muss diese sechs Spalten enthalten.
+                Unterstützt werden die bisherige Vorlage und der SGarai-Export.
+                Die Spalten werden anhand der Namen in Zeile 1 erkannt.
             </span>
 
         </div>
@@ -132,6 +134,14 @@ require dirname(__DIR__) . '/partials/layout_start.php';
         bleiben.
     </p>
 
+    <p>
+        <strong>SGarai:</strong> sku, name, kategorie, unterkategorie, preis, einheit,
+        eigenschaften, herkunft, allergene, spuren, Generelle Informationen, image.
+        Die Hauptkategorie wird zum Bestellfilter, die Unterkategorie bleibt in den Produktdetails.
+        Ersetze «Tagespreis» in Excel durch einen festen Preis. Solange Preisangaben fehlen
+        oder ungültig sind, bleibt der Import gesperrt.
+    </p>
+
 </section>
 
 <?php if ($errors !== []): ?>
@@ -161,6 +171,8 @@ require dirname(__DIR__) . '/partials/layout_start.php';
     method="post"
     enctype="multipart/form-data"
 >
+
+    <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
 
     <input
         type="hidden"
@@ -378,6 +390,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
                         <th>Preis</th>
                         <th>Kategorien</th>
                         <th>Bemerkung</th>
+                        <?php if ($preview['catalog']): ?><th>Katalogdaten</th><?php endif; ?>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -417,7 +430,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
                         </td>
 
                         <td>
-                            <?= $escape($row['price']) ?>
+                            <?= $escape($row['price'] ?? $row['price_input']) ?>
                         </td>
 
                         <td>
@@ -438,6 +451,18 @@ require dirname(__DIR__) . '/partials/layout_start.php';
                                 : '–'
                             ?>
                         </td>
+
+                        <?php if ($preview['catalog']): ?>
+                            <td>
+                                <?php
+                                $catalogDetails = $row['catalog_details'] ?? [];
+                                require dirname(__DIR__, 2) . '/partials/catalog-details.php';
+                                ?>
+                                <?php if (($catalogDetails['image_url'] ?? '') !== ''): ?>
+                                    <span class="small-muted">Bildlink vorhanden</span>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
 
                         <td class="preview-status">
 
@@ -521,6 +546,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
             </p>
 
             <form method="post">
+                <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
 
                 <input
                     type="hidden"

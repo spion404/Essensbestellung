@@ -25,6 +25,7 @@ $escape = static function (mixed $value): string {
         Gruppenlogin – <?= $escape($settings['camp_name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
 </head>
 
@@ -35,9 +36,7 @@ $escape = static function (mixed $value): string {
     <section class="auth-card">
 
         <a class="brand" href="/">
-            <span class="brand__mark">
-                EB
-            </span>
+            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
                 <span class="brand__title">
@@ -152,6 +151,7 @@ $escape = static function (mixed $value): string {
                 </div>
 
                 <button type="submit">
+                    <?= \App\View\Icon::render('login') ?>
                     Anmelden
                 </button>
 

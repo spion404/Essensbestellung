@@ -51,6 +51,7 @@ $adminLogoutCsrfToken =
         – Essensbestellung
     </title>
 
+    <?php require dirname(__DIR__, 2) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
     <link rel="stylesheet" href="/assets/admin.css">
 
@@ -60,6 +61,9 @@ $adminLogoutCsrfToken =
             href="<?= $layoutEscape($stylesheet) ?>"
         >
     <?php endforeach; ?>
+    <?php if (!empty($showProductImages)): ?>
+        <script src="/assets/product-images.js" defer></script>
+    <?php endif; ?>
 </head>
 
 <body>
@@ -73,9 +77,7 @@ $adminLogoutCsrfToken =
             href="/admin/orders.php"
         >
 
-            <span class="brand__mark">
-                EB
-            </span>
+            <?php require dirname(__DIR__, 2) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
 

@@ -1,16 +1,33 @@
+@font-face {
+    font-family: 'Noto Sans';
+    src: url('./fonts/noto-sans-latin.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Poppins;
+    src: url('./fonts/poppins-700-latin.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
-    --bg: #f4f1e8;
+    --bg: #f5f2ea;
     --surface: #ffffff;
     --surface-soft: #faf8f2;
-    --text: #1f2a22;
-    --muted: #68736b;
-    --border: #d9ded8;
+    --text: #29332f;
+    --muted: #61675e;
+    --border: #dedccf;
 
-    --brand: #245c38;
-    --brand-dark: #174328;
-    --brand-soft: #e6f0e9;
+    --brand: #24654b;
+    --brand-dark: #153e32;
+    --brand-soft: #e7f0e9;
 
     --accent: #b87a28;
+    --brand-gold: #e8bd66;
 
     --success: #287a45;
     --success-soft: #e8f5ec;
@@ -34,11 +51,66 @@
     box-sizing: border-box;
 }
 
+.ui-icon {
+    width: 1.1em;
+    height: 1.1em;
+    flex: 0 0 auto;
+}
+
+.catalog-details {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text);
+    max-width: 40rem;
+}
+
+.catalog-details summary {
+    color: var(--brand-dark);
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.catalog-details dl {
+    margin: 0.6rem 0;
+}
+
+.catalog-details dt {
+    font-weight: 700;
+}
+
+.catalog-details dd {
+    margin: 0 0 0.35rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.catalog-details p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.product-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.product-thumbnail {
+    display: block;
+    flex: 0 0 auto;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+}
+
 html {
     color-scheme: light;
 
     font-family:
-        Inter,
+        'Noto Sans',
         ui-sans-serif,
         system-ui,
         -apple-system,
@@ -69,6 +141,17 @@ h2,
 h3 {
     line-height: 1.18;
     margin-top: 0;
+}
+
+h1, h2, h3, .brand__title {
+    font-family: Poppins, 'Noto Sans', system-ui, sans-serif;
+    font-weight: 700;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--brand-dark);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--brand-gold);
 }
 
 h1 {
@@ -111,6 +194,8 @@ button,
 
     justify-content: center;
 
+    line-height: 1.25;
+    max-width: 100%;
     min-height: 2.55rem;
 
     padding: 0.55rem 0.9rem;
@@ -150,8 +235,13 @@ button.button--secondary:hover {
 }
 
 .button--small {
+    font-size: 0.875rem;
     min-height: 2.1rem;
     padding: 0.35rem 0.65rem;
+}
+
+.order-filter-grid > button {
+    justify-self: start;
 }
 
 .app-container {
@@ -230,10 +320,22 @@ button.button--secondary:hover {
     min-width: 0;
 }
 
+.brand__logo {
+    display: block;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+}
+
+.auth-card .brand__logo,
+.home-hero .brand__logo {
+    width: 4rem;
+    height: 4rem;
+}
+
 .brand__title {
     display: block;
-
-    font-weight: 800;
 
     overflow: hidden;
 
@@ -780,14 +882,7 @@ textarea:focus {
         display: none;
     }
 
-    .button,
-    button {
+    .auth-card button[type="submit"] {
         width: 100%;
-    }
-
-    .toolbar .button,
-    .toolbar button,
-    .actions-cell .button {
-        width: auto;
     }
 }

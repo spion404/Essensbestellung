@@ -6,9 +6,11 @@ namespace App\Service;
 
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
+use InvalidArgumentException;
 use PDO;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Throwable;
 
 final class ProductImportService
@@ -16,534 +18,261 @@ final class ProductImportService
     public const MODE_MERGE = 'merge';
     public const MODE_REPLACE = 'replace';
 
+    private const LEGACY_HEADERS = [
+        'artikelnummer', 'produkt', 'einheit', 'preis', 'kategorien', 'bemerkung',
+    ];
+    private const CATALOG_HEADERS = [
+        'sku', 'name', 'kategorie', 'unterkategorie', 'preis', 'einheit',
+        'eigenschaften', 'herkunft', 'allergene', 'spuren', 'generelle informationen', 'image',
+    ];
+
     public function __construct(
         private readonly PDO $pdo,
         private readonly ProductRepository $productRepository,
-        private readonly CategoryRepository $categoryRepository
+        private readonly CategoryRepository $categoryRepository,
     ) {
     }
 
-    public function read(
-        string $filePath
-    ): array {
-        $reader =
-            IOFactory::createReader('Xlsx');
-
-        $reader->setReadDataOnly(true);
-
-        $spreadsheet =
-            $reader->load($filePath);
+    public function read(string $filePath): array
+    {
+        $reader = IOFactory::createReader('Xlsx');
+        $spreadsheet = $reader->load($filePath);
 
         try {
-            $sheet =
-                $spreadsheet
-                    ->getActiveSheet();
+            $sheet = $spreadsheet->getSheetByName('Artikel') ?? $spreadsheet->getActiveSheet();
+            $columns = [];
+            $errors = [];
+            $lastColumn = Coordinate::columnIndexFromString($sheet->getHighestDataColumn(1));
+            for ($i = 1; $i <= $lastColumn; $i++) {
+                $column = Coordinate::stringFromColumnIndex($i);
+                $header = $this->lower((string) $sheet->getCell($column . '1')->getValue());
+                if ($header === '') {
+                    continue;
+                }
+                if (isset($columns[$header])) {
+                    $errors[] = 'Spaltenname "' . $header . '" kommt mehrfach vor.';
+                }
+                $columns[$header] = $column;
+            }
 
-            $fileErrors =
-                $this->validateHeaders(
-                    $sheet
-                );
-
-            if ($fileErrors !== []) {
-                return [
-                    'rows' => [],
-                    'errors' => $fileErrors,
-                ];
+            $catalog = isset($columns['sku']) || isset($columns['unterkategorie']);
+            foreach ($catalog ? self::CATALOG_HEADERS : self::LEGACY_HEADERS as $required) {
+                if (!isset($columns[$required])) {
+                    $errors[] = 'Spalte "' . $required . '" fehlt.';
+                }
+            }
+            if ($errors !== []) {
+                return ['rows' => [], 'errors' => $errors];
             }
 
             $rows = [];
-            $seenArticleNumbers = [];
+            $seen = [];
+            $lastRow = $sheet->getHighestDataRow();
+            $headers = $catalog ? self::CATALOG_HEADERS : self::LEGACY_HEADERS;
 
-            $highestRow =
-                $sheet->getHighestDataRow();
+            for ($row = 2; $row <= $lastRow; $row++) {
+                $input = [];
+                $rowErrors = [];
+                foreach ($headers as $header) {
+                    $cell = $sheet->getCell($columns[$header] . $row);
+                    if ($cell->getDataType() === DataType::TYPE_FORMULA) {
+                        $rowErrors[] = 'Spalte "' . $header . '": bitte einen festen Wert statt einer Formel verwenden.';
+                        continue;
+                    }
 
-            for (
-                $rowNumber = 2;
-                $rowNumber <= $highestRow;
-                $rowNumber++
-            ) {
-                $articleNumber = trim(
-                    (string) $sheet
-                        ->getCell(
-                            'A' . $rowNumber
-                        )
-                        ->getFormattedValue()
-                );
+                    $value = $cell->getValue();
+                    if (($header === 'sku' || $header === 'artikelnummer') && is_numeric($value)
+                        && !is_string($value) && $value >= 0 && $value <= 999999999999999
+                        && floor((float) $value) === (float) $value) {
+                        // Keep explicit Excel zero-padding; avoid scientific notation for a SKU.
+                        $formatted = $cell->getFormattedValue();
+                        $value = ctype_digit($formatted) ? $formatted : sprintf('%.0f', $value);
+                    }
+                    $input[$header] = trim((string) $value);
+                }
 
-                $name = trim(
-                    (string) $sheet
-                        ->getCell(
-                            'B' . $rowNumber
-                        )
-                        ->getValue()
-                );
-
-                $unit = trim(
-                    (string) $sheet
-                        ->getCell(
-                            'C' . $rowNumber
-                        )
-                        ->getValue()
-                );
-
-                $priceInput = trim(
-                    (string) $sheet
-                        ->getCell(
-                            'D' . $rowNumber
-                        )
-                        ->getValue()
-                );
-
-                $categoriesInput = trim(
-                    (string) $sheet
-                        ->getCell(
-                            'E' . $rowNumber
-                        )
-                        ->getValue()
-                );
-
-                $remark = trim(
-                    (string) $sheet
-                        ->getCell(
-                            'F' . $rowNumber
-                        )
-                        ->getValue()
-                );
-
-                /*
-                 * Komplett leere Zeilen ignorieren.
-                 */
-                if (
-                    $articleNumber === ''
-                    && $name === ''
-                    && $unit === ''
-                    && $priceInput === ''
-                    && $categoriesInput === ''
-                    && $remark === ''
-                ) {
+                if ($rowErrors === [] && count(array_filter($input, static fn ($v) => $v !== '')) === 0) {
                     continue;
                 }
 
-                $errors = [];
+                $article = $input[$catalog ? 'sku' : 'artikelnummer'] ?? '';
+                $name = $input[$catalog ? 'name' : 'produkt'] ?? '';
+                $unit = $input['einheit'] ?? '';
+                $priceInput = $input['preis'] ?? '';
+                $dailyPrice = $catalog && $this->lower($priceInput) === 'tagespreis';
+                $price = $this->normalizePrice($priceInput);
+                $remark = $input['bemerkung'] ?? '';
+                $details = null;
 
-                /*
-                 * Artikelnummer
-                 */
-                if ($articleNumber === '') {
-                    $errors[] =
-                        'Artikelnummer fehlt.';
-                } elseif (
-                    mb_strlen(
-                        $articleNumber
-                    ) > 100
-                ) {
-                    $errors[] =
-                        'Artikelnummer ist länger '
-                        . 'als 100 Zeichen.';
-                } else {
-                    $articleNumberKey =
-                        mb_strtolower(
-                            $articleNumber,
-                            'UTF-8'
-                        );
-
-                    if (
-                        isset(
-                            $seenArticleNumbers[
-                                $articleNumberKey
-                            ]
-                        )
-                    ) {
-                        $errors[] =
-                            'Artikelnummer kommt '
-                            . 'mehrfach in der '
-                            . 'Datei vor.';
-                    } else {
-                        $seenArticleNumbers[
-                            $articleNumberKey
-                        ] = true;
+                if ($catalog) {
+                    $category = match ($input['kategorie'] ?? '') {
+                        'Gmüse' => 'Gemüse',
+                        'Füchte' => 'Früchte',
+                        default => $input['kategorie'] ?? '',
+                    };
+                    $categories = $this->parseCategories($category);
+                    $details = [
+                        'category' => $category,
+                        'subcategory' => $input['unterkategorie'] ?? '',
+                        'properties' => $input['eigenschaften'] ?? '',
+                        'origin' => $input['herkunft'] ?? '',
+                        'allergens' => $input['allergene'] ?? '',
+                        'traces' => $input['spuren'] ?? '',
+                        'information' => $input['generelle informationen'] ?? '',
+                        'image_url' => $input['image'] ?? '',
+                    ];
+                    foreach ($details as $value) {
+                        if (mb_strlen($value) > 2000) {
+                            $rowErrors[] = 'Ein Katalogfeld überschreitet 2’000 Zeichen.';
+                            break;
+                        }
                     }
+                } else {
+                    $categories = $this->parseCategories($input['kategorien'] ?? '');
                 }
 
-                /*
-                 * Produktname
-                 */
-                if ($name === '') {
-                    $errors[] =
-                        'Produktname fehlt.';
-                } elseif (
-                    mb_strlen($name) > 200
-                ) {
-                    $errors[] =
-                        'Produktname ist länger '
-                        . 'als 200 Zeichen.';
+                if ($article === '' || mb_strlen($article) > 100) {
+                    $rowErrors[] = 'Artikelnummer fehlt oder ist länger als 100 Zeichen.';
+                } elseif (isset($seen[$this->lower($article)])) {
+                    $rowErrors[] = 'Artikelnummer kommt mehrfach in der Datei vor.';
+                } else {
+                    $seen[$this->lower($article)] = true;
                 }
-
-                /*
-                 * Einheit
-                 */
-                if (
-                    mb_strlen($unit) > 50
-                ) {
-                    $errors[] =
-                        'Einheit ist länger '
-                        . 'als 50 Zeichen.';
+                if ($name === '' || mb_strlen($name) > 200) {
+                    $rowErrors[] = 'Produktname fehlt oder ist länger als 200 Zeichen.';
                 }
-
-                /*
-                 * Preis
-                 */
-                $price =
-                    $this->normalizePrice(
-                        $priceInput
-                    );
-
+                if (mb_strlen($unit) > 50) {
+                    $rowErrors[] = 'Einheit ist länger als 50 Zeichen.';
+                }
                 if ($price === null) {
-                    $errors[] =
-                        'Preis ist ungültig.';
+                    $rowErrors[] = $dailyPrice
+                        ? 'Tagespreis: Bitte in Excel einen festen Preis eintragen.'
+                        : 'Preis fehlt oder ist ungültig.';
                 }
-
-                /*
-                 * Kategorien
-                 */
-                $categories =
-                    $this->parseCategories(
-                        $categoriesInput
-                    );
-
-                foreach (
-                    $categories
-                    as $category
-                ) {
-                    if (
-                        mb_strlen(
-                            $category
-                        ) > 100
-                    ) {
-                        $errors[] =
-                            'Kategorie "'
-                            . $category
-                            . '" ist länger '
-                            . 'als 100 Zeichen.';
+                foreach ($categories as $category) {
+                    if (mb_strlen($category) > 100) {
+                        $rowErrors[] = 'Kategorie "' . $category . '" ist länger als 100 Zeichen.';
                     }
                 }
 
                 $rows[] = [
-                    'row' => $rowNumber,
-                    'article_number' =>
-                        $articleNumber,
+                    'row' => $row,
+                    'article_number' => $article,
                     'name' => $name,
                     'unit' => $unit,
-                    'price' =>
-                        $price
-                        ?? $priceInput,
+                    'price' => $price,
+                    'price_input' => $priceInput,
                     'remark' => $remark,
-                    'categories' =>
-                        $categories,
-                    'errors' => $errors,
+                    'categories' => $categories,
+                    'catalog_details' => $details,
+                    'errors' => $rowErrors,
                 ];
             }
 
             return [
                 'rows' => $rows,
                 'errors' => [],
+                'catalog' => $catalog,
             ];
         } finally {
-            $spreadsheet
-                ->disconnectWorksheets();
+            $spreadsheet->disconnectWorksheets();
         }
     }
 
-    public function import(
-        array $rows,
-        string $mode
-    ): array {
-        if (
-            !in_array(
-                $mode,
-                [
-                    self::MODE_MERGE,
-                    self::MODE_REPLACE,
-                ],
-                true
-            )
-        ) {
-            throw new \InvalidArgumentException(
-                'Ungültiger Importmodus.'
-            );
+    public function import(array $rows, string $mode): array
+    {
+        if (!in_array($mode, [self::MODE_MERGE, self::MODE_REPLACE], true)) {
+            throw new InvalidArgumentException('Ungültiger Importmodus.');
         }
-
-        if ($this->pdo->inTransaction()) {
-            throw new \LogicException(
-                'Der Import kann nicht '
-                . 'innerhalb einer bereits '
-                . 'laufenden Transaktion '
-                . 'gestartet werden.'
-            );
+        if ($this->pdo->inTransaction() || $rows === []) {
+            throw new \LogicException('Der Import benötigt nichtleere Daten und eine eigene Transaktion.');
         }
-
         foreach ($rows as $row) {
-            if ($row['errors'] !== []) {
-                throw new \LogicException(
-                    'Ein Import mit '
-                    . 'fehlerhaften Zeilen '
-                    . 'ist nicht erlaubt.'
-                );
+            if ($row['errors'] !== [] || !is_string($row['price'] ?? null)
+                || $this->normalizePrice($row['price']) === null) {
+                throw new \LogicException('Ein Import mit fehlerhaften Zeilen ist nicht erlaubt.');
             }
         }
 
         $this->pdo->beginTransaction();
-
         try {
             $created = 0;
             $updated = 0;
-            $deleted = 0;
-
-            if (
-                $mode
-                === self::MODE_REPLACE
-            ) {
-                $deleted =
-                    $this->productRepository
-                        ->deleteAll();
-            }
+            $deleted = $mode === self::MODE_REPLACE ? $this->productRepository->deleteAll() : 0;
+            $categoryCache = [];
 
             foreach ($rows as $row) {
                 $categoryIds = [];
-
-                foreach (
-                    $row['categories']
-                    as $categoryName
-                ) {
-                    $categoryIds[] =
-                        $this
-                            ->categoryRepository
-                            ->findOrCreateId(
-                                $categoryName
-                            );
+                foreach ($row['categories'] as $category) {
+                    $categoryIds[] = $categoryCache[$category] ??=
+                        $this->categoryRepository->findOrCreateId($category);
                 }
 
-                if (
-                    $mode
-                    === self::MODE_MERGE
-                    && $this
-                        ->productRepository
-                        ->findByArticleNumber(
-                            $row[
-                                'article_number'
-                            ]
-                        )
-                        !== null
-                ) {
-                    $this
-                        ->productRepository
-                        ->updateByArticleNumber(
-                            $row[
-                                'article_number'
-                            ],
-                            $row['name'],
-                            $row['unit'] !== ''
-                                ? $row['unit']
-                                : null,
-                            $row['price'],
-                            $row['remark'] !== ''
-                                ? $row['remark']
-                                : null,
-                            $categoryIds
-                        );
+                $article = $row['article_number'];
+                $existing = $mode === self::MODE_MERGE
+                    ? $this->productRepository->findByArticleNumber($article)
+                    : null;
+                $unit = $row['unit'] !== '' ? $row['unit'] : null;
+                $remark = $row['catalog_details'] !== null
+                    ? ($existing['remark'] ?? null)
+                    : ($row['remark'] !== '' ? $row['remark'] : null);
 
-                    $updated++;
-
-                    continue;
-                }
-
-                $this
-                    ->productRepository
-                    ->create(
-                        $row['name'],
-                        $row['unit'] !== ''
-                            ? $row['unit']
-                            : null,
-                        $row['price'],
-                        $row['remark'] !== ''
-                            ? $row['remark']
-                            : null,
-                        $categoryIds,
-                        $row[
-                            'article_number'
-                        ]
+                if ($existing === null) {
+                    $id = $this->productRepository->create(
+                        $row['name'], $unit, $row['price'], $remark, $categoryIds, $article,
                     );
+                    $created++;
+                } else {
+                    $id = (int) $existing['id'];
+                    $this->productRepository->update(
+                        $id, $row['name'], $unit, $row['price'], $remark, $categoryIds, $article,
+                    );
+                    $updated++;
+                }
 
-                $created++;
+                if ($row['catalog_details'] !== null) {
+                    $this->productRepository->updateCatalogDetails($id, $row['catalog_details']);
+                }
             }
 
             $this->pdo->commit();
 
-            return [
-                'created' => $created,
-                'updated' => $updated,
-                'deleted' => $deleted,
-            ];
+            return ['created' => $created, 'updated' => $updated, 'deleted' => $deleted];
         } catch (Throwable $exception) {
-            if (
-                $this->pdo->inTransaction()
-            ) {
+            if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
-
             throw $exception;
         }
     }
 
-    private function validateHeaders(
-        Worksheet $sheet
-    ): array {
-        $expectedHeaders = [
-            'A' => 'artikelnummer',
-            'B' => 'produkt',
-            'C' => 'einheit',
-            'D' => 'preis',
-            'E' => 'kategorien',
-            'F' => 'bemerkung',
-        ];
-
-        $errors = [];
-
-        foreach (
-            $expectedHeaders
-            as $column => $expectedHeader
-        ) {
-            $actualHeader =
-                mb_strtolower(
-                    trim(
-                        (string) $sheet
-                            ->getCell(
-                                $column . '1'
-                            )
-                            ->getValue()
-                    ),
-                    'UTF-8'
-                );
-
-            if (
-                $actualHeader
-                !== $expectedHeader
-            ) {
-                $errors[] =
-                    'Spalte '
-                    . $column
-                    . ' muss "'
-                    . ucfirst(
-                        $expectedHeader
-                    )
-                    . '" heissen.';
-            }
-        }
-
-        return $errors;
+    private function lower(string $value): string
+    {
+        return mb_strtolower(trim($value), 'UTF-8');
     }
 
-    private function normalizePrice(
-        string $price
-    ): ?string {
-        if ($price === '') {
+    private function normalizePrice(string $price): ?string
+    {
+        $price = str_replace(',', '.', $price);
+        if (preg_match('/^(\d+)(?:\.(\d{1,2}))?$/D', $price, $parts) !== 1) {
             return null;
         }
-
-        $price = str_replace(
-            ',',
-            '.',
-            $price
-        );
-
-        if (
-            preg_match(
-                '/^\d+(?:\.\d{1,2})?$/',
-                $price
-            ) !== 1
-        ) {
+        $whole = ltrim($parts[1], '0') ?: '0';
+        if (strlen($whole) > 8) {
             return null;
         }
-
-        [
-            $wholePart,
-            $decimalPart,
-        ] = array_pad(
-            explode(
-                '.',
-                $price,
-                2
-            ),
-            2,
-            ''
-        );
-
-        $wholePart =
-            ltrim(
-                $wholePart,
-                '0'
-            );
-
-        if ($wholePart === '') {
-            $wholePart = '0';
-        }
-
-        if (
-            strlen($wholePart) > 8
-        ) {
-            return null;
-        }
-
-        $decimalPart =
-            str_pad(
-                $decimalPart,
-                2,
-                '0'
-            );
-
-        return $wholePart
-            . '.'
-            . $decimalPart;
+        return $whole . '.' . str_pad($parts[2] ?? '', 2, '0');
     }
 
-    private function parseCategories(
-        string $categories
-    ): array {
-        if ($categories === '') {
-            return [];
-        }
-
-        $parts =
-            explode(
-                ';',
-                $categories
-            );
-
-        $result = [];
-        $seen = [];
-
-        foreach ($parts as $part) {
-            $category =
-                trim($part);
-
-            if ($category === '') {
-                continue;
+    private function parseCategories(string $value): array
+    {
+        $categories = [];
+        foreach (explode(';', $value) as $part) {
+            $part = trim($part);
+            if ($part !== '') {
+                $categories[$this->lower($part)] ??= $part;
             }
-
-            $key =
-                mb_strtolower(
-                    $category,
-                    'UTF-8'
-                );
-
-            if (isset($seen[$key])) {
-                continue;
-            }
-
-            $seen[$key] = true;
-            $result[] = $category;
         }
-
-        return $result;
+        return array_values($categories);
     }
 }

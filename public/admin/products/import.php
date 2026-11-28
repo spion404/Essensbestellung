@@ -5,11 +5,19 @@ declare(strict_types=1);
 use App\Database;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
+use App\Service\AdminSessionService;
 use App\Service\ProductImportService;
-use Throwable;
 
 require dirname(__DIR__, 3)
     . '/config/bootstrap.php';
+
+$adminSession = new AdminSessionService();
+$csrfToken = $adminSession->csrfToken();
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && !$adminSession->verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '')) {
+    http_response_code(400);
+    exit('Ungültige Anfrage. Lade die Importseite neu und versuche es nochmals.');
+}
 
 $pdo = Database::connect();
 
@@ -33,11 +41,9 @@ $debug = filter_var(
     FILTER_VALIDATE_BOOL
 );
 
-$preview =
-    $_SESSION[
-        'product_import_preview'
-    ]
-    ?? null;
+// Older previews may have mapped the allergen columns differently.
+$previewKey = 'product_import_preview_v3';
+$preview = $_SESSION[$previewKey] ?? null;
 
 $selectedMode =
     $preview['mode']
@@ -56,11 +62,7 @@ if (
      * Neue Datei prüfen.
      */
     if ($action === 'preview') {
-        unset(
-            $_SESSION[
-                'product_import_preview'
-            ]
-        );
+        unset($_SESSION[$previewKey]);
 
         $preview = null;
 
@@ -166,11 +168,10 @@ if (
                                 $selectedMode,
                             'rows' =>
                                 $result['rows'],
+                            'catalog' => $result['catalog'],
                         ];
 
-                        $_SESSION[
-                            'product_import_preview'
-                        ] = $preview;
+                        $_SESSION[$previewKey] = $preview;
                     }
                 } catch (
                     Throwable $exception
@@ -214,11 +215,7 @@ if (
      * Vorschau importieren.
      */
     if ($action === 'import') {
-        $preview =
-            $_SESSION[
-                'product_import_preview'
-            ]
-            ?? null;
+        $preview = $_SESSION[$previewKey] ?? null;
 
         if ($preview === null) {
             $errors[] =
@@ -262,11 +259,7 @@ if (
                                 ]
                             );
 
-                    unset(
-                        $_SESSION[
-                            'product_import_preview'
-                        ]
-                    );
+                    unset($_SESSION[$previewKey]);
 
                     $query =
                         http_build_query([

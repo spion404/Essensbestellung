@@ -9,6 +9,16 @@
     grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr) auto auto;
 }
 
+.order-filter-grid--group {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+}
+
+.order-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
 .order-filter-field {
     display: grid;
     gap: 0.35rem;
@@ -64,6 +74,11 @@
 .product-card:hover {
     border-color: #bdc8bf;
     box-shadow: 0 7px 20px rgba(31, 42, 34, 0.06);
+}
+
+/* Keep filtered cards hidden even though product cards use display: grid. */
+.product-card[hidden] {
+    display: none !important;
 }
 
 .product-card--selected {
@@ -297,6 +312,10 @@
 @media (max-width: 920px) {
     .order-filter-grid {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .order-filter-actions {
+        grid-column: 1 / -1;
     }
 
     .product-card {

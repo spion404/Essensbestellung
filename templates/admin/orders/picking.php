@@ -74,6 +74,7 @@ require dirname(__DIR__)
                 rawurlencode($deliveryDate)
             ) ?>"
         >
+            <?= \App\View\Icon::render('download') ?>
             PDF herunterladen
         </a>
 
@@ -81,6 +82,7 @@ require dirname(__DIR__)
             type="button"
             onclick="window.print()"
         >
+            <?= \App\View\Icon::render('print') ?>
             Drucken
         </button>
     </div>

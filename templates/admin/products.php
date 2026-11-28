@@ -14,6 +14,7 @@ $escape = static function (
 
 $adminPageTitle = 'Produkte';
 $adminActiveSection = 'products';
+$showProductImages = true;
 
 require __DIR__ . '/partials/layout_start.php';
 
@@ -42,6 +43,7 @@ require __DIR__ . '/partials/layout_start.php';
             class="button button--secondary"
             href="/admin/products/import.php"
         >
+            <?= \App\View\Icon::render('upload') ?>
             XLSX importieren
         </a>
 
@@ -49,6 +51,7 @@ require __DIR__ . '/partials/layout_start.php';
             class="button"
             href="/admin/products/create.php"
         >
+            <?= \App\View\Icon::render('plus') ?>
             Neues Produkt
         </a>
 
@@ -161,9 +164,12 @@ require __DIR__ . '/partials/layout_start.php';
                         </td>
 
                         <td>
-                            <strong>
-                                <?= $escape($product['name']) ?>
-                            </strong>
+                            <?php $catalogDetails = \App\View\CatalogDetails::fromProduct($product); ?>
+                            <div class="product-identity">
+                                <?php require dirname(__DIR__) . '/partials/product-image.php'; ?>
+                                <strong><?= $escape($product['name']) ?></strong>
+                            </div>
+                            <?php require dirname(__DIR__) . '/partials/catalog-details.php'; ?>
                         </td>
 
                         <td>
@@ -190,6 +196,11 @@ require __DIR__ . '/partials/layout_start.php';
                                     : $escape(
                                         $product['categories']
                                     ) ?>
+                            <?php if (($catalogDetails['subcategory'] ?? '') !== ''): ?>
+                                <div class="small-muted">
+                                    Unterkategorie: <?= $escape($catalogDetails['subcategory']) ?>
+                                </div>
+                            <?php endif; ?>
                         </td>
 
                         <td>
@@ -207,6 +218,7 @@ require __DIR__ . '/partials/layout_start.php';
                                     class="button button--secondary button--small"
                                     href="/admin/products/edit.php?id=<?= (int) $product['id'] ?>"
                                 >
+                                    <?= \App\View\Icon::render('edit') ?>
                                     Bearbeiten
                                 </a>
 

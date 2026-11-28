@@ -99,6 +99,7 @@ $statusClass = $isSubmitted
         Bestellung prüfen – <?= $escape($group['name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
     <link rel="stylesheet" href="/assets/public.css">
 </head>
@@ -108,7 +109,7 @@ $statusClass = $isSubmitted
 <header class="topbar">
     <div class="topbar__inner">
         <a class="brand" href="/group/">
-            <span class="brand__mark">EB</span>
+            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
                 <span class="brand__title">
@@ -417,6 +418,7 @@ $statusClass = $isSubmitted
                         rawurlencode($deliveryDate)
                     ) ?>"
                 >
+                    <?= \App\View\Icon::render('edit') ?>
                     Bestellung bearbeiten
                 </a>
 
@@ -444,6 +446,7 @@ $statusClass = $isSubmitted
                             name="action"
                             value="submit"
                         >
+                            <?= \App\View\Icon::render('check') ?>
                             Bestellung definitiv bestätigen
                         </button>
                     </form>
@@ -457,6 +460,7 @@ $statusClass = $isSubmitted
                         rawurlencode($deliveryDate)
                     ) ?>"
                 >
+                    <?= \App\View\Icon::render('download') ?>
                     PDF herunterladen
                 </a>
 
