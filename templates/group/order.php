@@ -101,7 +101,7 @@ foreach ($categories as $category) {
 <header class="topbar">
     <div class="topbar__inner">
         <a class="brand" href="/group/">
-            <span class="brand__mark">EB</span>
+            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
                 <span class="brand__title">

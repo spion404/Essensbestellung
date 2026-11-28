@@ -83,9 +83,7 @@ $formatDateTime = static function (
             href="/group/"
         >
 
-            <span class="brand__mark">
-                EB
-            </span>
+            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
 

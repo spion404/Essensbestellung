@@ -73,9 +73,7 @@ $adminLogoutCsrfToken =
             href="/admin/orders.php"
         >
 
-            <span class="brand__mark">
-                EB
-            </span>
+            <?php require dirname(__DIR__, 2) . '/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
 

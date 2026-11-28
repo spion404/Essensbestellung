@@ -59,7 +59,7 @@ $escape = static function (mixed $value): string {
     <section class="home-hero">
 
         <div class="brand">
-            <span class="brand__mark">EB</span>
+            <?php require dirname(__DIR__) . '/templates/partials/brand-mark.php'; ?>
 
             <span class="brand__text">
                 <span class="brand__title">

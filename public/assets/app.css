@@ -1,16 +1,33 @@
+@font-face {
+    font-family: 'Noto Sans';
+    src: url('./fonts/noto-sans-latin.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Poppins;
+    src: url('./fonts/poppins-700-latin.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root {
-    --bg: #f4f1e8;
+    --bg: #f5f2ea;
     --surface: #ffffff;
     --surface-soft: #faf8f2;
-    --text: #1f2a22;
-    --muted: #68736b;
-    --border: #d9ded8;
+    --text: #29332f;
+    --muted: #61675e;
+    --border: #dedccf;
 
-    --brand: #245c38;
-    --brand-dark: #174328;
-    --brand-soft: #e6f0e9;
+    --brand: #24654b;
+    --brand-dark: #153e32;
+    --brand-soft: #e7f0e9;
 
     --accent: #b87a28;
+    --brand-gold: #e8bd66;
 
     --success: #287a45;
     --success-soft: #e8f5ec;
@@ -38,7 +55,7 @@ html {
     color-scheme: light;
 
     font-family:
-        Inter,
+        'Noto Sans',
         ui-sans-serif,
         system-ui,
         -apple-system,
@@ -69,6 +86,17 @@ h2,
 h3 {
     line-height: 1.18;
     margin-top: 0;
+}
+
+h1, h2, h3, .brand__title {
+    font-family: Poppins, 'Noto Sans', system-ui, sans-serif;
+    font-weight: 700;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--brand-dark);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--brand-gold);
 }
 
 h1 {
@@ -230,10 +258,22 @@ button.button--secondary:hover {
     min-width: 0;
 }
 
+.brand__logo {
+    display: block;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    object-fit: contain;
+}
+
+.auth-card .brand__logo,
+.home-hero .brand__logo {
+    width: 4rem;
+    height: 4rem;
+}
+
 .brand__title {
     display: block;
-
-    font-weight: 800;
 
     overflow: hidden;
 
