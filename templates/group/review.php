@@ -99,6 +99,7 @@ $statusClass = $isSubmitted
         Bestellung prüfen – <?= $escape($group['name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
     <link rel="stylesheet" href="/assets/public.css">
 </head>

@@ -69,6 +69,7 @@ $formatDateTime = static function (
         Bestellungen – <?= $escape($group['name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
 </head>
 

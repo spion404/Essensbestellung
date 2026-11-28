@@ -51,6 +51,7 @@ $adminLogoutCsrfToken =
         – Essensbestellung
     </title>
 
+    <?php require dirname(__DIR__, 2) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
     <link rel="stylesheet" href="/assets/admin.css">
 

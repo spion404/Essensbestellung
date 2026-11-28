@@ -25,6 +25,7 @@ $escape = static function (mixed $value): string {
         Gruppenlogin – <?= $escape($settings['camp_name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
 </head>
 
