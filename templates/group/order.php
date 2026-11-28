@@ -92,8 +92,9 @@ foreach ($categories as $category) {
         Bestellung – <?= $escape($group['name']) ?>
     </title>
 
+    <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
     <link rel="stylesheet" href="/assets/app.css">
-    <link rel="stylesheet" href="/assets/order.css">
+    <link rel="stylesheet" href="/assets/order.css?v=2">
     <script src="/assets/product-images.js" defer></script>
 </head>
 
@@ -271,7 +272,7 @@ foreach ($categories as $category) {
                 </div>
             </div>
 
-            <div class="order-filter-grid">
+            <form class="order-filter-grid order-filter-grid--group" id="product-filter-form">
                 <div class="order-filter-field">
                     <label for="product-search">Suche</label>
 
@@ -297,22 +298,17 @@ foreach ($categories as $category) {
                     </select>
                 </div>
 
-                <label class="order-filter-checkbox">
-                    <input
-                        type="checkbox"
-                        id="selected-only"
+                <div class="order-filter-actions">
+                    <button type="submit">Filtern</button>
+                    <button
+                        class="button--secondary"
+                        type="button"
+                        id="reset-filters"
                     >
-                    Nur ausgewählte
-                </label>
-
-                <button
-                    class="button--secondary"
-                    type="button"
-                    id="reset-filters"
-                >
-                    Filter zurücksetzen
-                </button>
-            </div>
+                        Filter zurücksetzen
+                    </button>
+                </div>
+            </form>
 
             <p
                 class="order-filter-status"
@@ -654,8 +650,8 @@ foreach ($categories as $category) {
                 const categoryFilter =
                     document.getElementById('category-filter');
 
-                const selectedOnly =
-                    document.getElementById('selected-only');
+                const filterForm =
+                    document.getElementById('product-filter-form');
 
                 const resetFiltersButton =
                     document.getElementById('reset-filters');
@@ -822,10 +818,6 @@ foreach ($categories as $category) {
                     let visibleCount = 0;
 
                     rows.forEach((row) => {
-                        const input = row.querySelector(
-                            'input[data-price-cents]'
-                        );
-
                         const searchText = normalizeText(
                             row.dataset.search
                         );
@@ -846,16 +838,15 @@ foreach ($categories as $category) {
                                 selectedCategory
                             );
 
-                        const matchesSelection =
-                            !selectedOnly.checked
-                            || getQuantity(input) > 0;
-
-                        const visible =
-                            matchesSearch
-                            && matchesCategory
-                            && matchesSelection;
+                        const visible = matchesSearch && matchesCategory;
 
                         row.hidden = !visible;
+                        // Older cached stylesheets may still render a hidden product grid.
+                        if (visible) {
+                            row.style.removeProperty('display');
+                        } else {
+                            row.style.setProperty('display', 'none', 'important');
+                        }
 
                         if (visible) {
                             visibleCount += 1;
@@ -876,10 +867,6 @@ foreach ($categories as $category) {
 
                     updateBudget();
                     updateSelectedCount();
-
-                    if (selectedOnly.checked) {
-                        updateFilters();
-                    }
                 };
 
                 const setQuantity = (input, quantity) => {
@@ -918,15 +905,6 @@ foreach ($categories as $category) {
                         () => updateEverything(input)
                     );
 
-                    input.addEventListener(
-                        'change',
-                        () => {
-                            if (selectedOnly.checked) {
-                                updateFilters();
-                            }
-                        }
-                    );
-
                     decreaseButton.addEventListener(
                         'click',
                         () => {
@@ -951,17 +929,12 @@ foreach ($categories as $category) {
                     );
                 });
 
-                searchInput.addEventListener(
-                    'input',
-                    updateFilters
-                );
+                filterForm.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    updateFilters();
+                });
 
                 categoryFilter.addEventListener(
-                    'change',
-                    updateFilters
-                );
-
-                selectedOnly.addEventListener(
                     'change',
                     updateFilters
                 );
@@ -971,7 +944,6 @@ foreach ($categories as $category) {
                     () => {
                         searchInput.value = '';
                         categoryFilter.value = '';
-                        selectedOnly.checked = false;
 
                         updateFilters();
                         searchInput.focus();

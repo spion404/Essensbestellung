@@ -98,7 +98,7 @@ $statusClass = match (true) {
 
 $adminPageTitle = 'Bestellung bearbeiten – ' . (string) $group['name'];
 $adminActiveSection = 'orders';
-$adminExtraStylesheets = ['/assets/order.css'];
+$adminExtraStylesheets = ['/assets/order.css?v=2'];
 $showProductImages = true;
 
 require dirname(__DIR__)
@@ -908,6 +908,12 @@ require dirname(__DIR__)
                         && matchesSelection;
 
                     row.hidden = !visible;
+                    // Older cached stylesheets may still render a hidden product grid.
+                    if (visible) {
+                        row.style.removeProperty('display');
+                    } else {
+                        row.style.setProperty('display', 'none', 'important');
+                    }
 
                     if (visible) {
                         visibleCount += 1;
