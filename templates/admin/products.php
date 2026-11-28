@@ -166,6 +166,10 @@ require __DIR__ . '/partials/layout_start.php';
                             <strong>
                                 <?= $escape($product['name']) ?>
                             </strong>
+                            <?php
+                            $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
+                            require dirname(__DIR__) . '/partials/catalog-details.php';
+                            ?>
                         </td>
 
                         <td>

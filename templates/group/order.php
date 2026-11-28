@@ -382,12 +382,14 @@ foreach ($categories as $category) {
                         }
                     }
 
+                    $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
                     $searchParts = [
                         $product['name'],
                         $product['article_number'],
                         $product['categories'],
                         $product['remark'],
                         $product['unit'],
+                        $catalogDetails['subcategory'] ?? '',
                     ];
 
                     $searchText = implode(
@@ -460,6 +462,7 @@ foreach ($categories as $category) {
                                     <?= $escape($product['remark']) ?>
                                 </p>
                             <?php endif; ?>
+                            <?php require dirname(__DIR__) . '/partials/catalog-details.php'; ?>
                         </div>
 
                         <div class="product-card__price">

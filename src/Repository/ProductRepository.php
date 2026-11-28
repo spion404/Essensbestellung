@@ -24,23 +24,16 @@ final class ProductRepository
                 p.unit,
                 p.price,
                 p.remark,
-                GROUP_CONCAT(
-                    c.name
-                    ORDER BY c.name ASC
-                    SEPARATOR ", "
-                ) AS categories
+                p.catalog_details,
+                product_tags.categories
             FROM products p
-            LEFT JOIN product_categories pc
-                ON pc.product_id = p.id
-            LEFT JOIN categories c
-                ON c.id = pc.category_id
-            GROUP BY
-                p.id,
-                p.article_number,
-                p.name,
-                p.unit,
-                p.price,
-                p.remark
+            LEFT JOIN (
+                SELECT pc.product_id,
+                    GROUP_CONCAT(c.name ORDER BY c.name ASC SEPARATOR ", ") AS categories
+                FROM product_categories pc
+                INNER JOIN categories c ON c.id = pc.category_id
+                GROUP BY pc.product_id
+            ) product_tags ON product_tags.product_id = p.id
             ORDER BY p.name ASC'
         );
 
@@ -56,7 +49,8 @@ final class ProductRepository
                 name,
                 unit,
                 price,
-                remark
+                remark,
+                catalog_details
             FROM products
             WHERE id = :id'
         );
@@ -327,6 +321,19 @@ final class ProductRepository
         ]);
 
         return $statement->rowCount() > 0;
+    }
+
+    // Separate from manual form updates: fields missing from the legacy XLSX
+    // template should not erase details supplied by a previous catalogue import.
+    public function updateCatalogDetails(int $id, array $details): void
+    {
+        $statement = $this->pdo->prepare(
+            'UPDATE products SET catalog_details = :details WHERE id = :id'
+        );
+        $statement->execute([
+            'id' => $id,
+            'details' => json_encode($details, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+        ]);
     }
 
     public function deleteAll(): int

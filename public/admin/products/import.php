@@ -5,11 +5,19 @@ declare(strict_types=1);
 use App\Database;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
+use App\Service\AdminSessionService;
 use App\Service\ProductImportService;
-use Throwable;
 
 require dirname(__DIR__, 3)
     . '/config/bootstrap.php';
+
+$adminSession = new AdminSessionService();
+$csrfToken = $adminSession->csrfToken();
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && !$adminSession->verifyCsrfToken(is_string($_POST['csrf_token'] ?? null) ? $_POST['csrf_token'] : '')) {
+    http_response_code(400);
+    exit('Ungültige Anfrage. Lade die Importseite neu und versuche es nochmals.');
+}
 
 $pdo = Database::connect();
 
@@ -35,13 +43,15 @@ $debug = filter_var(
 
 $preview =
     $_SESSION[
-        'product_import_preview'
+        'product_import_preview_v2'
     ]
     ?? null;
 
 $selectedMode =
     $preview['mode']
     ?? ProductImportService::MODE_MERGE;
+
+$swapAllergenColumns = (bool) ($preview['swapped'] ?? false);
 
 if (
     $_SERVER['REQUEST_METHOD']
@@ -58,11 +68,12 @@ if (
     if ($action === 'preview') {
         unset(
             $_SESSION[
-                'product_import_preview'
+                'product_import_preview_v2'
             ]
         );
 
         $preview = null;
+        $swapAllergenColumns = ($_POST['swap_allergen_columns'] ?? '') === '1';
 
         $selectedMode =
             (string) (
@@ -136,7 +147,8 @@ if (
                         $importService->read(
                             $_FILES[
                                 'xlsx'
-                            ]['tmp_name']
+                            ]['tmp_name'],
+                            $swapAllergenColumns
                         );
 
                     if (
@@ -166,10 +178,12 @@ if (
                                 $selectedMode,
                             'rows' =>
                                 $result['rows'],
+                            'catalog' => $result['catalog'],
+                            'swapped' => $result['swapped'],
                         ];
 
                         $_SESSION[
-                            'product_import_preview'
+                            'product_import_preview_v2'
                         ] = $preview;
                     }
                 } catch (
@@ -216,7 +230,7 @@ if (
     if ($action === 'import') {
         $preview =
             $_SESSION[
-                'product_import_preview'
+                'product_import_preview_v2'
             ]
             ?? null;
 
@@ -264,7 +278,7 @@ if (
 
                     unset(
                         $_SESSION[
-                            'product_import_preview'
+                            'product_import_preview_v2'
                         ]
                     );
 

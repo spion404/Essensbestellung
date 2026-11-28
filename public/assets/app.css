@@ -57,6 +57,38 @@
     flex: 0 0 auto;
 }
 
+.catalog-details {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text);
+    max-width: 40rem;
+}
+
+.catalog-details summary {
+    color: var(--brand-dark);
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.catalog-details dl {
+    margin: 0.6rem 0;
+}
+
+.catalog-details dt {
+    font-weight: 700;
+}
+
+.catalog-details dd {
+    margin: 0 0 0.35rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.catalog-details p {
+    margin: 0;
+    color: var(--muted);
+}
+
 html {
     color-scheme: light;
 

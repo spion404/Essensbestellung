@@ -380,6 +380,7 @@ require dirname(__DIR__)
                 $quantities[(string) $productId]
                 ?? '';
 
+            $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
             $searchText = implode(
                 ' ',
                 [
@@ -388,6 +389,7 @@ require dirname(__DIR__)
                     (string) ($product['categories'] ?? ''),
                     (string) ($product['remark'] ?? ''),
                     (string) ($product['unit'] ?? ''),
+                    (string) ($catalogDetails['subcategory'] ?? ''),
                 ]
             );
             ?>
@@ -440,6 +442,7 @@ require dirname(__DIR__)
                             <?= $escape($product['remark']) ?>
                         </p>
                     <?php endif; ?>
+                    <?php require dirname(__DIR__, 2) . '/partials/catalog-details.php'; ?>
                 </div>
 
                 <div class="product-card__price">
