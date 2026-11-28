@@ -42,6 +42,7 @@ require __DIR__ . '/partials/layout_start.php';
             class="button button--secondary"
             href="/admin/products/import.php"
         >
+            <?= \App\View\Icon::render('upload') ?>
             XLSX importieren
         </a>
 
@@ -49,6 +50,7 @@ require __DIR__ . '/partials/layout_start.php';
             class="button"
             href="/admin/products/create.php"
         >
+            <?= \App\View\Icon::render('plus') ?>
             Neues Produkt
         </a>
 
@@ -207,6 +209,7 @@ require __DIR__ . '/partials/layout_start.php';
                                     class="button button--secondary button--small"
                                     href="/admin/products/edit.php?id=<?= (int) $product['id'] ?>"
                                 >
+                                    <?= \App\View\Icon::render('edit') ?>
                                     Bearbeiten
                                 </a>
 

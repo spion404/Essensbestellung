@@ -417,6 +417,7 @@ $statusClass = $isSubmitted
                         rawurlencode($deliveryDate)
                     ) ?>"
                 >
+                    <?= \App\View\Icon::render('edit') ?>
                     Bestellung bearbeiten
                 </a>
 
@@ -444,6 +445,7 @@ $statusClass = $isSubmitted
                             name="action"
                             value="submit"
                         >
+                            <?= \App\View\Icon::render('check') ?>
                             Bestellung definitiv bestätigen
                         </button>
                     </form>
@@ -457,6 +459,7 @@ $statusClass = $isSubmitted
                         rawurlencode($deliveryDate)
                     ) ?>"
                 >
+                    <?= \App\View\Icon::render('download') ?>
                     PDF herunterladen
                 </a>
 

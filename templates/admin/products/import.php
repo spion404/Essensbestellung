@@ -60,6 +60,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
             class="button button--secondary"
             href="/admin/products/import-template.php"
         >
+            <?= \App\View\Icon::render('download') ?>
             XLSX-Vorlage herunterladen
         </a>
 

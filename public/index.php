@@ -95,7 +95,7 @@ $escape = static function (mixed $value): string {
     <section class="entry-grid" aria-label="Bereich auswählen">
 
         <a class="entry-card" href="/group/login.php">
-            <span class="entry-card__icon">G</span>
+            <span class="entry-card__icon"><?= \App\View\Icon::render('users') ?></span>
 
             <span class="entry-card__label">Gruppenbereich</span>
 
@@ -112,7 +112,7 @@ $escape = static function (mixed $value): string {
         </a>
 
         <a class="entry-card" href="/admin/login.php">
-            <span class="entry-card__icon">A</span>
+            <span class="entry-card__icon"><?= \App\View\Icon::render('admin') ?></span>
 
             <span class="entry-card__label">Administration</span>
 

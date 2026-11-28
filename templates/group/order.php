@@ -602,6 +602,7 @@ foreach ($categories as $category) {
                             name="action"
                             value="save"
                         >
+                            <?= \App\View\Icon::render('save') ?>
                             Entwurf speichern
                         </button>
 
@@ -610,6 +611,7 @@ foreach ($categories as $category) {
                             name="action"
                             value="review"
                         >
+                            <?= \App\View\Icon::render('check') ?>
                             Bestellung prüfen
                         </button>
                     </div>

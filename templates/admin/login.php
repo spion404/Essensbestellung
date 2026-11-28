@@ -101,6 +101,7 @@ $escape = static function (mixed $value): string {
             </div>
 
             <button type="submit">
+                <?= \App\View\Icon::render('login') ?>
                 Anmelden
             </button>
 
