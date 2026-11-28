@@ -209,15 +209,14 @@ Danach zuerst unter **Einstellungen** Lagername, Budgets, Bestellschluss und Lag
 
 ## Produktkatalog und Bilder
 
-Der XLSX-Import unterstützt die bisherige Vorlage sowie den SGarai-Export mit dem Blatt «Artikel».
-Im SGarai-Export wird die Hauptkategorie als Filter übernommen. Unterkategorie, Eigenschaften,
-Herkunft, Allergene, mögliche Spuren und weitere Informationen erscheinen in den Produktdetails.
+Der XLSX-Import unterstützt die bisherige Excel- Vorlage und es wird die Hauptkategorie als Filter übernommen.
+Unterkategorie, Eigenschaften, Herkunft, Allergene, mögliche Spuren und weitere Informationen erscheinen in den Produktdetails.
 Fehlende Allergendaten sind keine Aussage darüber, ob ein Artikel für eine Allergie geeignet ist.
 Bitte die aktuelle Verpackung prüfen.
 
 Die Vorschau vor dem Import überprüfen. «Tagespreis» vor dem Import in der XLSX durch
 einen festen Preis ersetzen. Bei Ergänzen/Aktualisieren bleibt die Produkt-ID erhalten und
-SGarai überschreibt keine lokal gepflegte Bemerkung; die Kategoriezuordnung wird aus dem Import
+überschreibt keine lokal gepflegte Bemerkung; die Kategoriezuordnung wird aus dem Import
 übernommen. Einen bestehenden Katalog mit Bestellungen nicht ohne Sicherung komplett ersetzen.
 
 Lokale Produktbilder (WebP, PNG, JPG oder JPEG, kleingeschriebene Endung) gehören nach
