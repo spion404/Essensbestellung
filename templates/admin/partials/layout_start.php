@@ -60,6 +60,9 @@ $adminLogoutCsrfToken =
             href="<?= $layoutEscape($stylesheet) ?>"
         >
     <?php endforeach; ?>
+    <?php if (!empty($showProductImages)): ?>
+        <script src="/assets/product-images.js" defer></script>
+    <?php endif; ?>
 </head>
 
 <body>

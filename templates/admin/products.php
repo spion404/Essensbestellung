@@ -14,6 +14,7 @@ $escape = static function (
 
 $adminPageTitle = 'Produkte';
 $adminActiveSection = 'products';
+$showProductImages = true;
 
 require __DIR__ . '/partials/layout_start.php';
 
@@ -163,13 +164,12 @@ require __DIR__ . '/partials/layout_start.php';
                         </td>
 
                         <td>
-                            <strong>
-                                <?= $escape($product['name']) ?>
-                            </strong>
-                            <?php
-                            $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
-                            require dirname(__DIR__) . '/partials/catalog-details.php';
-                            ?>
+                            <?php $catalogDetails = \App\View\CatalogDetails::fromProduct($product); ?>
+                            <div class="product-identity">
+                                <?php require dirname(__DIR__) . '/partials/product-image.php'; ?>
+                                <strong><?= $escape($product['name']) ?></strong>
+                            </div>
+                            <?php require dirname(__DIR__) . '/partials/catalog-details.php'; ?>
                         </td>
 
                         <td>

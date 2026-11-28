@@ -89,6 +89,23 @@
     color: var(--muted);
 }
 
+.product-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.product-thumbnail {
+    display: block;
+    flex: 0 0 auto;
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+}
+
 html {
     color-scheme: light;
 

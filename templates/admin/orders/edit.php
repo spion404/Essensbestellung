@@ -99,6 +99,7 @@ $statusClass = match (true) {
 $adminPageTitle = 'Bestellung bearbeiten – ' . (string) $group['name'];
 $adminActiveSection = 'orders';
 $adminExtraStylesheets = ['/assets/order.css'];
+$showProductImages = true;
 
 require dirname(__DIR__)
     . '/partials/layout_start.php';
@@ -400,9 +401,12 @@ require dirname(__DIR__)
                 data-search="<?= $escape($searchText) ?>"
             >
                 <div class="product-card__main">
-                    <h3 class="product-card__title">
-                        <?= $escape($product['name']) ?>
-                    </h3>
+                    <div class="product-identity">
+                        <?php require dirname(__DIR__, 2) . '/partials/product-image.php'; ?>
+                        <h3 class="product-card__title">
+                            <?= $escape($product['name']) ?>
+                        </h3>
+                    </div>
 
                     <?php if (
                         $product['article_number'] !== null

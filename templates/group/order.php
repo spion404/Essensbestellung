@@ -94,6 +94,7 @@ foreach ($categories as $category) {
 
     <link rel="stylesheet" href="/assets/app.css">
     <link rel="stylesheet" href="/assets/order.css">
+    <script src="/assets/product-images.js" defer></script>
 </head>
 
 <body>
@@ -415,9 +416,12 @@ foreach ($categories as $category) {
                         ) ?>"
                     >
                         <div class="product-card__main">
-                            <h3 class="product-card__title">
-                                <?= $escape($product['name']) ?>
-                            </h3>
+                            <div class="product-identity">
+                                <?php require dirname(__DIR__) . '/partials/product-image.php'; ?>
+                                <h3 class="product-card__title">
+                                    <?= $escape($product['name']) ?>
+                                </h3>
+                            </div>
 
                             <?php if (
                                 $product['article_number'] !== null
