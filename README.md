@@ -215,8 +215,7 @@ Herkunft, Allergene, mögliche Spuren und weitere Informationen erscheinen in de
 Fehlende Allergendaten sind keine Aussage darüber, ob ein Artikel für eine Allergie geeignet ist.
 Bitte die aktuelle Verpackung prüfen.
 
-Bei einem Export mit vertauschten Spalten «Allergene» und «Spuren» die entsprechende Option beim
-Upload markieren und die Vorschau überprüfen. «Tagespreis» vor dem Import in der XLSX durch
+Die Vorschau vor dem Import überprüfen. «Tagespreis» vor dem Import in der XLSX durch
 einen festen Preis ersetzen. Bei Ergänzen/Aktualisieren bleibt die Produkt-ID erhalten und
 SGarai überschreibt keine lokal gepflegte Bemerkung; die Kategoriezuordnung wird aus dem Import
 übernommen. Einen bestehenden Katalog mit Bestellungen nicht ohne Sicherung komplett ersetzen.

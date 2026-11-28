@@ -267,15 +267,6 @@ require dirname(__DIR__) . '/partials/layout_start.php';
 
         </div>
 
-        <p>
-            <label>
-                <input type="checkbox" name="swap_allergen_columns" value="1"
-                    <?= $swapAllergenColumns ? 'checked' : '' ?>>
-                Im SGarai-Export sind «Allergene» und «Spuren» vertauscht
-            </label>
-        </p>
-        <p class="small-muted">Nur für Dateien aktivieren, in denen die beiden Spalten falsch beschriftet sind.</p>
-
         <div class="file-box">
 
             <div class="field">
@@ -372,16 +363,6 @@ require dirname(__DIR__) . '/partials/layout_start.php';
                 <?php endif; ?>
             </strong>
         </p>
-
-        <?php if ($preview['catalog']): ?>
-            <div class="alert <?= $preview['swapped'] ? 'alert--info' : 'alert--warning' ?>">
-                <strong>SGarai:</strong>
-                <?= $preview['swapped']
-                    ? 'Die Spalten «Allergene» und «Spuren» sind in dieser Vorschau getauscht.'
-                    : 'Die Spalten «Allergene» und «Spuren» werden wie beschriftet übernommen.' ?>
-                Bitte die Zuordnung prüfen, bevor du importierst.
-            </div>
-        <?php endif; ?>
 
         <?php if (
             $preview['mode']

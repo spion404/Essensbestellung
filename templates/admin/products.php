@@ -196,6 +196,11 @@ require __DIR__ . '/partials/layout_start.php';
                                     : $escape(
                                         $product['categories']
                                     ) ?>
+                            <?php if (($catalogDetails['subcategory'] ?? '') !== ''): ?>
+                                <div class="small-muted">
+                                    Unterkategorie: <?= $escape($catalogDetails['subcategory']) ?>
+                                </div>
+                            <?php endif; ?>
                         </td>
 
                         <td>

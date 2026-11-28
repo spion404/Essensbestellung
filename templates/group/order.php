@@ -266,7 +266,7 @@ foreach ($categories as $category) {
                 <div>
                     <h2>Produkte filtern</h2>
                     <span class="small-muted">
-                        Suche nach Name, Artikelnummer, Einheit oder Bemerkung.
+                        Suche nach Name, Artikelnummer, Unterkategorie, Einheit oder Bemerkung.
                     </span>
                 </div>
             </div>
@@ -384,13 +384,14 @@ foreach ($categories as $category) {
                     }
 
                     $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
+                    $subcategory = (string) ($catalogDetails['subcategory'] ?? '');
                     $searchParts = [
                         $product['name'],
                         $product['article_number'],
                         $product['categories'],
                         $product['remark'],
                         $product['unit'],
-                        $catalogDetails['subcategory'] ?? '',
+                        $subcategory,
                     ];
 
                     $searchText = implode(
@@ -435,6 +436,7 @@ foreach ($categories as $category) {
 
                             <?php if (
                                 $categoryNames !== []
+                                || $subcategory !== ''
                                 || (
                                     $product['unit'] !== null
                                     && $product['unit'] !== ''
@@ -446,6 +448,12 @@ foreach ($categories as $category) {
                                             <?= $escape($categoryName) ?>
                                         </span>
                                     <?php endforeach; ?>
+
+                                    <?php if ($subcategory !== ''): ?>
+                                        <span class="product-tag product-tag--muted">
+                                            <?= $escape($subcategory) ?>
+                                        </span>
+                                    <?php endif; ?>
 
                                     <?php if (
                                         $product['unit'] !== null

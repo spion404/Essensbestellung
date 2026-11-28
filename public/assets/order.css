@@ -66,6 +66,11 @@
     box-shadow: 0 7px 20px rgba(31, 42, 34, 0.06);
 }
 
+/* Keep filtered cards hidden even though product cards use display: grid. */
+.product-card[hidden] {
+    display: none;
+}
+
 .product-card--selected {
     border-color: #89af95;
     box-shadow: 0 0 0 2px rgba(36, 92, 56, 0.08);

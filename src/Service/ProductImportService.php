@@ -33,7 +33,7 @@ final class ProductImportService
     ) {
     }
 
-    public function read(string $filePath, bool $swapAllergenColumns = false): array
+    public function read(string $filePath): array
     {
         $reader = IOFactory::createReader('Xlsx');
         $spreadsheet = $reader->load($filePath);
@@ -116,8 +116,8 @@ final class ProductImportService
                         'subcategory' => $input['unterkategorie'] ?? '',
                         'properties' => $input['eigenschaften'] ?? '',
                         'origin' => $input['herkunft'] ?? '',
-                        'allergens' => $input[$swapAllergenColumns ? 'spuren' : 'allergene'] ?? '',
-                        'traces' => $input[$swapAllergenColumns ? 'allergene' : 'spuren'] ?? '',
+                        'allergens' => $input['allergene'] ?? '',
+                        'traces' => $input['spuren'] ?? '',
                         'information' => $input['generelle informationen'] ?? '',
                         'image_url' => $input['image'] ?? '',
                     ];
@@ -173,7 +173,6 @@ final class ProductImportService
                 'rows' => $rows,
                 'errors' => [],
                 'catalog' => $catalog,
-                'swapped' => $catalog && $swapAllergenColumns,
             ];
         } finally {
             $spreadsheet->disconnectWorksheets();

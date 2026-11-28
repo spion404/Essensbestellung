@@ -275,8 +275,8 @@ require dirname(__DIR__)
             <div>
                 <h2>Produkte filtern</h2>
                 <span class="small-muted">
-                    Suche nach Produkt, Artikelnummer, Kategorie oder
-                    Bemerkung.
+                    Suche nach Produkt, Artikelnummer, Kategorie,
+                    Unterkategorie oder Bemerkung.
                 </span>
             </div>
         </div>
@@ -382,6 +382,7 @@ require dirname(__DIR__)
                 ?? '';
 
             $catalogDetails = \App\View\CatalogDetails::fromProduct($product);
+            $subcategory = (string) ($catalogDetails['subcategory'] ?? '');
             $searchText = implode(
                 ' ',
                 [
@@ -390,7 +391,7 @@ require dirname(__DIR__)
                     (string) ($product['categories'] ?? ''),
                     (string) ($product['remark'] ?? ''),
                     (string) ($product['unit'] ?? ''),
-                    (string) ($catalogDetails['subcategory'] ?? ''),
+                    $subcategory,
                 ]
             );
             ?>
@@ -425,6 +426,12 @@ require dirname(__DIR__)
                         ): ?>
                             <span class="product-tag">
                                 <?= $escape($product['categories']) ?>
+                            </span>
+                        <?php endif; ?>
+
+                        <?php if ($subcategory !== ''): ?>
+                            <span class="product-tag product-tag--muted">
+                                <?= $escape($subcategory) ?>
                             </span>
                         <?php endif; ?>
 
