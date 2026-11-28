@@ -194,6 +194,8 @@ button,
 
     justify-content: center;
 
+    line-height: 1.25;
+    max-width: 100%;
     min-height: 2.55rem;
 
     padding: 0.55rem 0.9rem;
@@ -233,8 +235,13 @@ button.button--secondary:hover {
 }
 
 .button--small {
+    font-size: 0.875rem;
     min-height: 2.1rem;
     padding: 0.35rem 0.65rem;
+}
+
+.order-filter-grid > button {
+    justify-self: start;
 }
 
 .app-container {
@@ -875,14 +882,7 @@ textarea:focus {
         display: none;
     }
 
-    .button,
-    button {
+    .auth-card button[type="submit"] {
         width: 100%;
-    }
-
-    .toolbar .button,
-    .toolbar button,
-    .actions-cell .button {
-        width: auto;
     }
 }
