@@ -84,7 +84,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
             <h2>Dateiformat</h2>
 
             <span class="small-muted">
-                Unterstützt werden die bisherige Vorlage und der SGarai-Export.
+                Unterstützt werden die Standardvorlage und der erweiterte Produktkatalog.
                 Die Spalten werden anhand der Namen in Zeile 1 erkannt.
             </span>
 
@@ -135,9 +135,9 @@ require dirname(__DIR__) . '/partials/layout_start.php';
     </p>
 
     <p>
-        <strong>SGarai:</strong> sku, name, kategorie, unterkategorie, preis, einheit,
+        <strong>Erweiterter Produktkatalog:</strong> sku, name, kategorie, unterkategorie, preis, einheit,
         eigenschaften, herkunft, allergene, spuren, Generelle Informationen, image.
-        Die Hauptkategorie wird zum Bestellfilter, die Unterkategorie bleibt in den Produktdetails.
+        Die Hauptkategorie wird zum Bestellfilter, die Unterkategorie steht direkt beim Produkt.
         Ersetze «Tagespreis» in Excel durch einen festen Preis. Solange Preisangaben fehlen
         oder ungültig sind, bleibt der Import gesperrt.
     </p>
