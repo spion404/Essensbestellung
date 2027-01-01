@@ -455,6 +455,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
                         <?php if ($preview['catalog']): ?>
                             <td>
                                 <?php
+                                $showCatalogSubcategory = true;
                                 $catalogDetails = $row['catalog_details'] ?? [];
                                 require dirname(__DIR__, 2) . '/partials/catalog-details.php';
                                 ?>

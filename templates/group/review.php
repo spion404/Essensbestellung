@@ -100,7 +100,7 @@ $statusClass = $isSubmitted
     </title>
 
     <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
-    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="/assets/app.css?v=3">
     <link rel="stylesheet" href="/assets/public.css">
 </head>
 
@@ -239,7 +239,7 @@ $statusClass = $isSubmitted
         </div>
     </div>
 
-    <?php if ($submitted): ?>
+    <?php if ($submitted && $isSubmitted): ?>
         <div class="alert alert--success">
             <strong>Bestellung bestätigt.</strong>
             Die Bestellung wurde definitiv übermittelt und kann nun
@@ -293,7 +293,7 @@ $statusClass = $isSubmitted
             </div>
         <?php else: ?>
             <div class="table-wrap">
-                <table>
+                <table class="group-table">
                     <thead>
                         <tr>
                             <th>Produkt</th>
@@ -307,7 +307,7 @@ $statusClass = $isSubmitted
                     <tbody>
                     <?php foreach ($summary['items'] as $item): ?>
                         <tr>
-                            <td>
+                            <td data-label="Produkt">
                                 <strong>
                                     <?= $escape($item['product_name']) ?>
                                 </strong>
@@ -324,20 +324,20 @@ $statusClass = $isSubmitted
                                 <?php endif; ?>
                             </td>
 
-                            <td>
+                            <td data-label="Einheit">
                                 <?= $item['unit'] === null
                                     || $item['unit'] === ''
                                         ? '–'
                                         : $escape($item['unit']) ?>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Packungen" class="numeric">
                                 <strong>
                                     <?= (int) $item['quantity'] ?>
                                 </strong>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Preis / Packung" class="numeric">
                                 <?= $escape(
                                     $formatMoneyAmount(
                                         $item['unit_price']
@@ -345,7 +345,7 @@ $statusClass = $isSubmitted
                                 ) ?>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Total" class="numeric">
                                 <strong>
                                     <?= $escape(
                                         $formatMoneyAmount(

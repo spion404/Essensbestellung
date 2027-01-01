@@ -868,6 +868,82 @@ textarea:focus {
     }
 }
 
+/* Long names and small screens */
+.brand, .page-header__copy, .toolbar, .panel__header, .field,
+.topbar__actions, .topbar__identity, .stat {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.panel__header { flex-wrap: wrap; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+.product-identity .product-thumbnail { width: 5rem; height: 5rem; }
+
+@media (max-width: 1024px) {
+    .group-table, .group-table tbody, .group-table tr, .group-table td {
+        display: block;
+    }
+
+    .group-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .group-table tr + tr {
+        margin-top: 1rem;
+        border-top: 2px solid var(--border);
+        padding-top: 1rem;
+    }
+
+    .group-table td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: right;
+        border: none;
+        padding: 0.3rem 0;
+        display: flow-root;
+    }
+
+    .group-table td::before {
+        content: attr(data-label);
+        float: left;
+        color: var(--muted);
+        max-width: 47%;
+        margin-right: 0.5rem;
+        text-align: left;
+        font-size: 0.85rem;
+    }
+
+    .group-table td:first-child, .group-table .actions-cell { text-align: left; }
+    .group-table td:first-child::before, .group-table .actions-cell::before { content: none; }
+}
+
+@media (max-width: 820px) {
+    .nav a, button, .button {
+        min-height: 2.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .nav a { display: inline-flex; align-items: center; }
+    .topbar__inner, .topbar__actions { gap: 0.4rem; }
+    .topbar__actions { justify-content: space-between; }
+    .topbar__identity { flex: 1 1 8rem; }
+    h1, h2, .lead, .alert, .badge { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 560px) {
+    .app-container .stats, .app-container .review-header-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+    .stat { padding: 0.65rem; }
+    .stat__value { font-size: 1rem; }
+}
+
 @media (max-width: 560px) {
     .auth-page {
         align-items: flex-start;

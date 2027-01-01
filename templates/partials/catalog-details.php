@@ -2,14 +2,16 @@
 
 // $catalogDetails: importierte Textfelder; $escape: HTML-Escaping der aufrufenden Seite.
 $catalogLabels = [
-    'category' => 'Hauptkategorie',
-    'subcategory' => 'Unterkategorie',
     'properties' => 'Eigenschaften',
     'origin' => 'Herkunft',
     'allergens' => 'Allergene',
     'traces' => 'Mögliche Spuren',
     'information' => 'Generelle Informationen',
 ];
+// Nur die Importvorschau hat keine separate Unterkategorie.
+if ($showCatalogSubcategory ?? false) {
+    $catalogLabels = ['subcategory' => 'Unterkategorie'] + $catalogLabels;
+}
 $hasCatalogDetails = false;
 foreach (array_keys($catalogLabels) as $catalogKey) {
     if (($catalogDetails[$catalogKey] ?? '') !== '') {

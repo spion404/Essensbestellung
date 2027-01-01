@@ -70,7 +70,7 @@ $formatDateTime = static function (
     </title>
 
     <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
-    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="/assets/app.css?v=3">
 </head>
 
 <body>
@@ -165,7 +165,7 @@ $formatDateTime = static function (
 
             <div class="table-wrap">
 
-                <table>
+                <table class="group-table">
 
                     <thead>
 
@@ -261,7 +261,7 @@ $formatDateTime = static function (
 
                         <tr>
 
-                            <td>
+                            <td data-label="Datum">
 
                                 <strong>
                                     <?= $escape(
@@ -273,7 +273,7 @@ $formatDateTime = static function (
 
                             </td>
 
-                            <td>
+                            <td data-label="Abschnitt">
                                 <?= $escape(
                                     implode(
                                         ' + ',
@@ -282,7 +282,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Tagesbudget" class="numeric">
                                 <?= $escape(
                                     $formatMoney(
                                         (int) $day['budget_cents']
@@ -290,7 +290,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Übertrag / Rundung bisher" class="numeric">
                                 <?= $escape(
                                     $formatMoney(
                                         (int) $balance['carryover_cents']
@@ -298,7 +298,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td>
+                            <td data-label="Bestellschluss">
                                 <?= $escape(
                                     $formatDateTime(
                                         $cutoff['deadline']
@@ -306,7 +306,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td>
+                            <td data-label="Status">
 
                                 <span
                                     class="badge <?= $badgeClass ?>"
@@ -316,7 +316,7 @@ $formatDateTime = static function (
 
                             </td>
 
-                            <td class="actions-cell">
+                            <td data-label="Aktion" class="actions-cell">
 
                                 <?php if (
                                     $target !== null

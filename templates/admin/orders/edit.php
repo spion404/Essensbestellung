@@ -98,7 +98,7 @@ $statusClass = match (true) {
 
 $adminPageTitle = 'Bestellung bearbeiten – ' . (string) $group['name'];
 $adminActiveSection = 'orders';
-$adminExtraStylesheets = ['/assets/order.css?v=2'];
+$adminExtraStylesheets = ['/assets/order.css?v=3'];
 $showProductImages = true;
 
 require dirname(__DIR__)
@@ -401,13 +401,11 @@ require dirname(__DIR__)
                 data-product-row
                 data-search="<?= $escape($searchText) ?>"
             >
+                <?php require dirname(__DIR__, 2) . '/partials/product-image.php'; ?>
                 <div class="product-card__main">
-                    <div class="product-identity">
-                        <?php require dirname(__DIR__, 2) . '/partials/product-image.php'; ?>
-                        <h3 class="product-card__title">
-                            <?= $escape($product['name']) ?>
-                        </h3>
-                    </div>
+                    <h3 class="product-card__title">
+                        <?= $escape($product['name']) ?>
+                    </h3>
 
                     <?php if (
                         $product['article_number'] !== null
@@ -429,7 +427,7 @@ require dirname(__DIR__)
                             </span>
                         <?php endif; ?>
 
-                        <?php if ($subcategory !== ''): ?>
+                        <?php if ($subcategory !== '' && $subcategory !== ($product['categories'] ?? '')): ?>
                             <span class="product-tag product-tag--muted">
                                 <?= $escape($subcategory) ?>
                             </span>
@@ -453,7 +451,6 @@ require dirname(__DIR__)
                             <?= $escape($product['remark']) ?>
                         </p>
                     <?php endif; ?>
-                    <?php require dirname(__DIR__, 2) . '/partials/catalog-details.php'; ?>
                 </div>
 
                 <div class="product-card__price">
@@ -494,7 +491,7 @@ require dirname(__DIR__)
                                 class="quantity-stepper__button button--secondary"
                                 type="button"
                                 data-quantity-decrease
-                                aria-label="Eine Packung weniger"
+                                aria-label="Eine Packung weniger: <?= $escape($product['name']) ?>"
                             >
                                 −
                             </button>
@@ -518,7 +515,7 @@ require dirname(__DIR__)
                                 class="quantity-stepper__button"
                                 type="button"
                                 data-quantity-increase
-                                aria-label="Eine Packung mehr"
+                                aria-label="Eine Packung mehr: <?= $escape($product['name']) ?>"
                             >
                                 +
                             </button>
@@ -538,6 +535,7 @@ require dirname(__DIR__)
                         </span>
                     </div>
                 </div>
+                <?php require dirname(__DIR__, 2) . '/partials/catalog-details.php'; ?>
             </article>
         <?php endforeach; ?>
 

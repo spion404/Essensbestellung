@@ -12,7 +12,7 @@ $escape = static fn (mixed $value): string =>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hilfe zur Bestellung – <?= $escape($group['name']) ?></title>
     <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
-    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="/assets/app.css?v=3">
 </head>
 <body>
 <?php $groupPage = 'help'; require __DIR__ . '/header.php'; ?>
