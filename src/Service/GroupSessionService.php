@@ -38,7 +38,7 @@ final class GroupSessionService
             'samesite' => 'Lax',
         ]);
 
-        if (!session_start()) {
+        if (!session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1])) {
             throw new RuntimeException(
                 'Die Sitzung konnte nicht gestartet werden.'
             );

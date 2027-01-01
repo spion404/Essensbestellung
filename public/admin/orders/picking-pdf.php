@@ -42,8 +42,7 @@ try {
     http_response_code(404);
     exit('Liefertag nicht gefunden.');
 } catch (RuntimeException $exception) {
-    http_response_code(404);
-    exit($exception->getMessage());
+    \App\View\OrderFeedback::reportFailure($exception);
 }
 
 $settings = $report['settings'];

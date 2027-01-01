@@ -32,7 +32,7 @@ $adminBrandTitle = (string) (
 $adminSessionForLayout =
     new AdminSessionService();
 
-$adminLogoutCsrfToken =
+$adminFormCsrfToken =
     $adminSessionForLayout->csrfToken();
 
 ?>
@@ -172,7 +172,7 @@ $adminLogoutCsrfToken =
                     type="hidden"
                     name="csrf_token"
                     value="<?= $layoutEscape(
-                        $adminLogoutCsrfToken
+                        $adminFormCsrfToken
                     ) ?>"
                 >
 
