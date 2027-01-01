@@ -70,8 +70,7 @@ try {
     http_response_code(404);
     exit('Liefertag nicht gefunden.');
 } catch (RuntimeException $exception) {
-    http_response_code(404);
-    exit($exception->getMessage());
+    \App\View\OrderFeedback::reportFailure($exception);
 }
 
 $filenameBase =
@@ -128,12 +127,9 @@ if ($format === 'csv') {
         fputcsv(
             $output,
             [
-                (string) (
-                    $item['article_number']
-                    ?? ''
-                ),
-                (string) $item['product_name'],
-                (string) ($item['unit'] ?? ''),
+                OrderExportService::csvText((string) ($item['article_number'] ?? '')),
+                OrderExportService::csvText((string) $item['product_name']),
+                OrderExportService::csvText((string) ($item['unit'] ?? '')),
                 (int) $item['total_quantity'],
                 number_format(
                     (float) $item['total_amount'],

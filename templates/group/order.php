@@ -93,56 +93,14 @@ foreach ($categories as $category) {
     </title>
 
     <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
-    <link rel="stylesheet" href="/assets/app.css">
-    <link rel="stylesheet" href="/assets/order.css?v=2">
+    <link rel="stylesheet" href="/assets/app.css?v=3">
+    <link rel="stylesheet" href="/assets/order.css?v=3">
     <script src="/assets/product-images.js" defer></script>
 </head>
 
 <body>
 
-<header class="topbar">
-    <div class="topbar__inner">
-        <a class="brand" href="/group/">
-            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
-
-            <span class="brand__text">
-                <span class="brand__title">
-                    <?= $escape($settings['camp_name']) ?>
-                </span>
-
-                <span class="brand__subtitle">
-                    Gruppenbestellung
-                </span>
-            </span>
-        </a>
-
-        <div class="topbar__actions">
-            <span class="topbar__identity">
-                Angemeldet als
-                <strong><?= $escape($group['name']) ?></strong>
-            </span>
-
-            <form
-                class="inline-form"
-                method="post"
-                action="/group/logout.php"
-            >
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= $escape($csrfToken) ?>"
-                >
-
-                <button
-                    class="button--secondary button--small"
-                    type="submit"
-                >
-                    Abmelden
-                </button>
-            </form>
-        </div>
-    </div>
-</header>
+<?php $groupPage = 'order'; require __DIR__ . '/header.php'; ?>
 
 <main class="app-container">
 
@@ -201,41 +159,42 @@ foreach ($categories as $category) {
                 ) ?>
             </span>
         </div>
-    </div>
 
-    <div class="stat">
+        <div class="stat">
 
-        <span class="stat__label">
-            Übertrag / Rundung bisher
-        </span>
+            <span class="stat__label">
+                Übertrag / Rundung bisher
+            </span>
 
-        <span class="stat__value">
-            <?= $escape(
-                $formatMoney(
-                    (int) $budgetBalance[
-                        'carryover_cents'
-                    ]
-                )
-            ) ?>
-        </span>
+            <span class="stat__value">
+                <?= $escape(
+                    $formatMoney(
+                        (int) $budgetBalance[
+                            'carryover_cents'
+                        ]
+                    )
+                ) ?>
+            </span>
 
-    </div>
+        </div>
 
-    <div class="stat">
+        <div class="stat">
 
-        <span class="stat__label">
-            Gesamtbudget Lager
-        </span>
+            <span class="stat__label">
+                Gesamtbudget Lager
+            </span>
 
-        <span class="stat__value">
-            <?= $escape(
-                $formatMoney(
-                    (int) $budgetBalance[
-                        'total_budget_cents'
-                    ]
-                )
-            ) ?>
-        </span>
+            <span class="stat__value">
+                <?= $escape(
+                    $formatMoney(
+                        (int) $budgetBalance[
+                            'total_budget_cents'
+                        ]
+                    )
+                ) ?>
+            </span>
+
+        </div>
 
     </div>
 
@@ -412,13 +371,11 @@ foreach ($categories as $category) {
                             implode(',', $categoryIds)
                         ) ?>"
                     >
+                        <?php require dirname(__DIR__) . '/partials/product-image.php'; ?>
                         <div class="product-card__main">
-                            <div class="product-identity">
-                                <?php require dirname(__DIR__) . '/partials/product-image.php'; ?>
-                                <h3 class="product-card__title">
-                                    <?= $escape($product['name']) ?>
-                                </h3>
-                            </div>
+                            <h3 class="product-card__title">
+                                <?= $escape($product['name']) ?>
+                            </h3>
 
                             <?php if (
                                 $product['article_number'] !== null
@@ -445,7 +402,7 @@ foreach ($categories as $category) {
                                         </span>
                                     <?php endforeach; ?>
 
-                                    <?php if ($subcategory !== ''): ?>
+                                    <?php if ($subcategory !== '' && !in_array($subcategory, $categoryNames, true)): ?>
                                         <span class="product-tag product-tag--muted">
                                             <?= $escape($subcategory) ?>
                                         </span>
@@ -470,7 +427,6 @@ foreach ($categories as $category) {
                                     <?= $escape($product['remark']) ?>
                                 </p>
                             <?php endif; ?>
-                            <?php require dirname(__DIR__) . '/partials/catalog-details.php'; ?>
                         </div>
 
                         <div class="product-card__price">
@@ -498,7 +454,7 @@ foreach ($categories as $category) {
                                         class="quantity-stepper__button button--secondary"
                                         type="button"
                                         data-quantity-decrease
-                                        aria-label="Eine Packung weniger"
+                                        aria-label="Eine Packung weniger: <?= $escape($product['name']) ?>"
                                     >
                                         −
                                     </button>
@@ -522,7 +478,7 @@ foreach ($categories as $category) {
                                         class="quantity-stepper__button"
                                         type="button"
                                         data-quantity-increase
-                                        aria-label="Eine Packung mehr"
+                                        aria-label="Eine Packung mehr: <?= $escape($product['name']) ?>"
                                     >
                                         +
                                     </button>
@@ -542,6 +498,7 @@ foreach ($categories as $category) {
                                 </span>
                             </div>
                         </div>
+                        <?php require dirname(__DIR__) . '/partials/catalog-details.php'; ?>
                     </article>
                 <?php endforeach; ?>
 

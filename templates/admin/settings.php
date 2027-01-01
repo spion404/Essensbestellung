@@ -61,6 +61,7 @@ require __DIR__ . '/partials/layout_start.php';
     class="admin-form"
     method="post"
 >
+    <input type="hidden" name="csrf_token" value="<?= $layoutEscape($adminFormCsrfToken) ?>">
 
     <section class="form-section">
 

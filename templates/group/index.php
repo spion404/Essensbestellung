@@ -70,71 +70,12 @@ $formatDateTime = static function (
     </title>
 
     <?php require dirname(__DIR__) . '/partials/favicon.php'; ?>
-    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="/assets/app.css?v=3">
 </head>
 
 <body>
 
-<header class="topbar">
-
-    <div class="topbar__inner">
-
-        <a
-            class="brand"
-            href="/group/"
-        >
-
-            <?php require dirname(__DIR__) . '/partials/brand-mark.php'; ?>
-
-            <span class="brand__text">
-
-                <span class="brand__title">
-                    <?= $escape($settings['camp_name']) ?>
-                </span>
-
-                <span class="brand__subtitle">
-                    Gruppenbestellung
-                </span>
-
-            </span>
-
-        </a>
-
-        <div class="topbar__actions">
-
-            <span class="topbar__identity">
-                Angemeldet als
-                <strong>
-                    <?= $escape($group['name']) ?>
-                </strong>
-            </span>
-
-            <form
-                class="inline-form"
-                method="post"
-                action="/group/logout.php"
-            >
-
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= $escape($csrfToken) ?>"
-                >
-
-                <button
-                    class="button--secondary button--small"
-                    type="submit"
-                >
-                    Abmelden
-                </button>
-
-            </form>
-
-        </div>
-
-    </div>
-
-</header>
+<?php $groupPage = 'index'; require __DIR__ . '/header.php'; ?>
 
 <main class="app-container">
 
@@ -224,7 +165,7 @@ $formatDateTime = static function (
 
             <div class="table-wrap">
 
-                <table>
+                <table class="group-table">
 
                     <thead>
 
@@ -320,7 +261,7 @@ $formatDateTime = static function (
 
                         <tr>
 
-                            <td>
+                            <td data-label="Datum">
 
                                 <strong>
                                     <?= $escape(
@@ -332,7 +273,7 @@ $formatDateTime = static function (
 
                             </td>
 
-                            <td>
+                            <td data-label="Abschnitt">
                                 <?= $escape(
                                     implode(
                                         ' + ',
@@ -341,7 +282,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Tagesbudget" class="numeric">
                                 <?= $escape(
                                     $formatMoney(
                                         (int) $day['budget_cents']
@@ -349,7 +290,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td class="numeric">
+                            <td data-label="Übertrag / Rundung bisher" class="numeric">
                                 <?= $escape(
                                     $formatMoney(
                                         (int) $balance['carryover_cents']
@@ -357,7 +298,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td>
+                            <td data-label="Bestellschluss">
                                 <?= $escape(
                                     $formatDateTime(
                                         $cutoff['deadline']
@@ -365,7 +306,7 @@ $formatDateTime = static function (
                                 ) ?>
                             </td>
 
-                            <td>
+                            <td data-label="Status">
 
                                 <span
                                     class="badge <?= $badgeClass ?>"
@@ -375,7 +316,7 @@ $formatDateTime = static function (
 
                             </td>
 
-                            <td class="actions-cell">
+                            <td data-label="Aktion" class="actions-cell">
 
                                 <?php if (
                                     $target !== null

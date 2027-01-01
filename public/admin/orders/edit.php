@@ -246,8 +246,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 exit;
             } catch (Throwable $exception) {
-                $error =
-                    $exception->getMessage();
+                $error = \App\View\OrderFeedback::message($exception);
             }
         }
     }

@@ -221,7 +221,7 @@ fieldset.form-fieldset legend {
     grid-template-columns:
         repeat(
             auto-fit,
-            minmax(260px, 1fr)
+            minmax(min(100%, 260px), 1fr)
         );
 }
 
@@ -263,7 +263,7 @@ tfoot td {
 @media (max-width: 760px) {
     .form-grid,
     .form-grid--three {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .field--full {

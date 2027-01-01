@@ -32,7 +32,7 @@ $adminBrandTitle = (string) (
 $adminSessionForLayout =
     new AdminSessionService();
 
-$adminLogoutCsrfToken =
+$adminFormCsrfToken =
     $adminSessionForLayout->csrfToken();
 
 ?>
@@ -52,8 +52,8 @@ $adminLogoutCsrfToken =
     </title>
 
     <?php require dirname(__DIR__, 2) . '/partials/favicon.php'; ?>
-    <link rel="stylesheet" href="/assets/app.css">
-    <link rel="stylesheet" href="/assets/admin.css">
+    <link rel="stylesheet" href="/assets/app.css?v=3">
+    <link rel="stylesheet" href="/assets/admin.css?v=3">
 
     <?php foreach ($adminExtraStylesheets as $stylesheet): ?>
         <link
@@ -172,7 +172,7 @@ $adminLogoutCsrfToken =
                     type="hidden"
                     name="csrf_token"
                     value="<?= $layoutEscape(
-                        $adminLogoutCsrfToken
+                        $adminFormCsrfToken
                     ) ?>"
                 >
 

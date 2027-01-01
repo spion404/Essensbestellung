@@ -32,6 +32,15 @@ final class OrderExportService
         }
     }
 
+    /** Keep imported text literal in spreadsheet programs reading the CSV. */
+    public static function csvText(string $value): string
+    {
+        if (preg_match('/\A(?:[\t\r\n]|[\p{Z}\p{C}]*[=+@＝＋－＠-])/u', $value) !== 0) {
+            return "'" . $value;
+        }
+        return $value;
+    }
+
     public function createWorkbook(
         array $report
     ): Spreadsheet {
@@ -145,14 +154,16 @@ final class OrderExportService
                 DataType::TYPE_STRING
             );
 
-            $sheet->setCellValue(
+            $sheet->setCellValueExplicit(
                 'B' . $row,
-                (string) $item['product_name']
+                (string) $item['product_name'],
+                DataType::TYPE_STRING
             );
 
-            $sheet->setCellValue(
+            $sheet->setCellValueExplicit(
                 'C' . $row,
-                (string) ($item['unit'] ?? '')
+                (string) ($item['unit'] ?? ''),
+                DataType::TYPE_STRING
             );
 
             $sheet->setCellValue(
@@ -256,11 +267,12 @@ final class OrderExportService
                 $submittedOrder['items']
                 as $item
             ) {
-                $sheet->setCellValue(
+                $sheet->setCellValueExplicit(
                     'A' . $row,
                     (string) $submittedOrder[
                         'group'
-                    ]['name']
+                    ]['name'],
+                    DataType::TYPE_STRING
                 );
 
                 $sheet->setCellValueExplicit(
@@ -272,14 +284,16 @@ final class OrderExportService
                     DataType::TYPE_STRING
                 );
 
-                $sheet->setCellValue(
+                $sheet->setCellValueExplicit(
                     'C' . $row,
-                    (string) $item['product_name']
+                    (string) $item['product_name'],
+                    DataType::TYPE_STRING
                 );
 
-                $sheet->setCellValue(
+                $sheet->setCellValueExplicit(
                     'D' . $row,
-                    (string) ($item['unit'] ?? '')
+                    (string) ($item['unit'] ?? ''),
+                    DataType::TYPE_STRING
                 );
 
                 $sheet->setCellValue(
@@ -393,9 +407,10 @@ final class OrderExportService
             $report['group_entries']
             as $entry
         ) {
-            $sheet->setCellValue(
+            $sheet->setCellValueExplicit(
                 'A' . $row,
-                (string) $entry['group']['name']
+                (string) $entry['group']['name'],
+                DataType::TYPE_STRING
             );
 
             $sheet->setCellValue(
@@ -511,9 +526,10 @@ final class OrderExportService
             'Lager'
         );
 
-        $sheet->setCellValue(
+        $sheet->setCellValueExplicit(
             'B2',
-            $campName
+            $campName,
+            DataType::TYPE_STRING
         );
 
         $sheet->setCellValue(

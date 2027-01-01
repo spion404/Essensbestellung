@@ -100,6 +100,7 @@ require dirname(__DIR__) . '/partials/layout_start.php';
     </p>
 
     <form method="post">
+        <input type="hidden" name="csrf_token" value="<?= $layoutEscape($adminFormCsrfToken) ?>">
 
         <div class="form-actions">
 
