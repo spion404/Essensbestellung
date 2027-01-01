@@ -11,6 +11,7 @@ Das Tool ist dafür gedacht, auf einem normalen Webhosting installiert und für 
 - passwortgeschützter Zugang pro Gruppe
 - Liefertage gemäss Lagerkonfiguration
 - Tages- und Gesamtbudget
+- Anleitung unter «Hilfe» mit der eingestellten Bestellfrist
 - Suche und Filter im Produktkatalog
 - Bestellung in ganzen Packungen
 - Entwurf speichern und definitiv bestätigen
@@ -70,7 +71,7 @@ Benötigte PHP-Erweiterungen:
 - zip
 - zlib
 
-PhpSpreadsheet 5.9 benötigt einen grossen Teil dieser Erweiterungen ebenfalls direkt. Dompdf verwendet insbesondere `dom` und `mbstring` für die PDF-Erzeugung. Vor einer Installation kann mit `php bin/check.php` geprüft werden, ob der Hoster alle Voraussetzungen erfüllt.
+PhpSpreadsheet benötigt einen grossen Teil dieser Erweiterungen ebenfalls direkt. Dompdf verwendet insbesondere `dom` und `mbstring` für die PDF-Erzeugung. Vor einer Installation kann mit `php bin/check.php` geprüft werden, ob der Hoster alle Voraussetzungen erfüllt.
 
 ## Empfohlene Verzeichnisstruktur
 
@@ -209,8 +210,9 @@ Danach zuerst unter **Einstellungen** Lagername, Budgets, Bestellschluss und Lag
 
 ## Produktkatalog und Bilder
 
-Der XLSX-Import unterstützt die bisherige Excel- Vorlage und es wird die Hauptkategorie als Filter übernommen.
-Unterkategorie, Eigenschaften, Herkunft, Allergene, mögliche Spuren und weitere Informationen erscheinen in den Produktdetails.
+Der XLSX-Import unterstützt die Standardvorlage und den erweiterten Produktkatalog.
+Die Hauptkategorie dient als Filter. Kategorien, Unterkategorie und Einheit sind in der Bestellung direkt sichtbar.
+Weitere Informationen wie Eigenschaften, Herkunft, Allergene und mögliche Spuren stehen unter «Produktdetails».
 Fehlende Allergendaten sind keine Aussage darüber, ob ein Artikel für eine Allergie geeignet ist.
 Bitte die aktuelle Verpackung prüfen.
 
@@ -305,7 +307,12 @@ Dieser Weg ist fehleranfälliger und sollte erst verwendet werden, wenn der SSH-
 - `.env` niemals committen oder öffentlich zugänglich machen.
 - Document Root immer auf `public/` setzen.
 - `APP_DEBUG=false` im produktiven Betrieb verwenden.
-- HTTPS aktivieren.
+- HTTPS erzwingen und bei einem Reverse Proxy die HTTPS-Erkennung für PHP prüfen.
+- Anmeldeversuche für beide Login-Seiten beim Hoster oder Reverse Proxy begrenzen.
+- Nach Updates `composer check-platform-reqs --no-dev` und `composer audit --locked --no-dev` ausführen.
+- Bei neuen Admin-Formularen für POST immer das Sitzungs-Token `csrf_token` mitsenden.
+- Nur geprüfte XLSX-Dateien importieren. Für die Weiterverarbeitung ist XLSX vorzuziehen:
+  Textzellen bleiben dort Text. Im CSV können auffällige Textanfänge ein schützendes Apostroph erhalten.
 - `APP_KEY` und `.env` sicher sichern.
 - Datenbank vor Migrationen sichern.
 - Admin-Passwort nicht mit Gruppenpasswörtern teilen.
